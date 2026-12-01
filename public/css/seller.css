@@ -1,0 +1,16 @@
+.login { max-width: 30rem; }
+.login button { margin-top: 1rem; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.toolbar h2 { margin-right: auto; }
+.table-region { overflow: auto; margin-block: 1rem; }
+table { border-collapse: collapse; width: 100%; min-width: 53rem; }
+th, td { border-bottom: 1px solid var(--line); text-align: left; padding: .6rem; }
+th { background: #e9f0e9; }
+td:first-child { max-width: 10rem; overflow-wrap: anywhere; }
+td:nth-child(3) { max-width: 11rem; overflow-wrap: anywhere; }
+.status { display: inline-block; padding: .25rem .55rem; border-radius: .5rem;
+  background: #ebeee8; font-weight: 700; }
+.status[data-status="ready"], .status[data-status="completed"] { background: #daeedc; }
+.status[data-status="cancelled"] { background: #f7dfdc; }
+.row-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+.pages { justify-content: flex-end; }

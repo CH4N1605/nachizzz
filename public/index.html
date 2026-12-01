@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NACHIZZZ | Pesan Nachos</title>
+  <link rel="stylesheet" href="./css/common.css">
+  <link rel="stylesheet" href="./css/customer.css">
+</head>
+<body>
+  <header class="site-header"><div class="wrap"><strong>NACHIZZZ</strong></div></header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Nachos dengan sos Cheese</h1>
+        <p>Pilih topping Spicy atau BBQ untuk satu pek nachos 70g+.</p>
+        <p class="price">RM3.00 <small>sepeket</small></p>
+      </div>
+      <!-- Selepas izin, tambah elemen img bagi foto sebenar di sini. -->
+    </section>
+    <section class="card" aria-labelledby="order-title">
+      <h2 id="order-title">Buat pesanan</h2>
+      <p>Gunakan nama panggilan untuk membantu penjual mengenali pesanan.</p>
+      <form id="order-form">
+        <fieldset id="order-fields" disabled>
+          <label for="product-id">Topping</label>
+          <select id="product-id" required>
+            <option value="">Pilih topping</option>
+          </select>
+          <label for="customer-alias">Nama panggilan</label>
+          <input id="customer-alias" required maxlength="40" autocomplete="off">
+          <label for="quantity">Bilangan pek</label>
+          <input id="quantity" type="number" min="1" max="10" step="1"
+                 value="1" required>
+        </fieldset>
+        <p>Anggaran <strong id="order-total">—</strong></p>
+        <button id="submit-order" type="submit" disabled>Hantar pesanan</button>
+        <button id="retry-order" type="button" hidden>Cuba semula pesanan ini</button>
+        <button id="reload-menu" type="button" hidden>Muat semula menu</button>
+      </form>
+      <p id="order-message" role="status" aria-live="polite">Memuatkan menu…</p>
+      <p id="order-reference" aria-live="polite" class="order-reference"></p>
+      <noscript>Aktifkan JavaScript untuk membuat pesanan.</noscript>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0"></script>
+  <script type="module" src="./js/customer.js"></script>
+</body>
+</html>

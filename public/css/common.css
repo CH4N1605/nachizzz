@@ -1,0 +1,30 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #202722;
+  background: #fffaf0;
+  --green: #214c3c;
+  --gold: #f5b82e;
+  --line: #c9c1ac;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; line-height: 1.55; }
+.wrap { width: min(70rem, 92%); margin-inline: auto; }
+main { padding-block: 2rem 4rem; }
+.site-header { background: var(--green); color: white; padding: 1rem 0; }
+.site-header strong { letter-spacing: .12em; }
+h1, h2 { line-height: 1.15; }
+.card { padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--line);
+  border-radius: 1rem; background: #fffefa; }
+
+label { display: block; margin-top: .75rem; font-weight: 700; }
+input, select, button { font: inherit; min-height: 44px; }
+input, select { width: 100%; padding: .5rem; border: 1px solid #816f55;
+  border-radius: .45rem; background: white; color: inherit; }
+button { padding: .5rem .9rem; border: 1px solid #806017; border-radius: .45rem;
+  background: var(--gold); color: #202722; font-weight: 700; cursor: pointer; }
+button:disabled { background: #efeadd; border-color: var(--line);
+  color: #5a5143; cursor: default; }
+:focus-visible { outline: 3px solid #156956; outline-offset: 3px; }

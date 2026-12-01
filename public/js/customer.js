@@ -1,0 +1,145 @@
+import { connect } from './supabase.js';
+
+const byId = (id) => document.getElementById(id);
+const form = byId('order-form');
+const fields = byId('order-fields');
+const product = byId('product-id');
+const alias = byId('customer-alias');
+const quantity = byId('quantity');
+const submit = byId('submit-order');
+const retry = byId('retry-order');
+const reload = byId('reload-menu');
+const total = byId('order-total');
+const message = byId('order-message');
+const reference = byId('order-reference');
+const money = new Intl.NumberFormat('ms-MY', {
+  style: 'currency', currency: 'MYR',
+});
+const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+let db, storageKey, pending;
+let menu = new Map();
+let busy = false;
+let conflicted = false;
+
+function updateForm() {
+  const item = menu.get(product.value);
+  const count = quantity.valueAsNumber;
+  total.textContent = item && Number.isInteger(count) && count >= 1 && count <= 10
+    ? money.format(item.price_sen * count / 100)
+    : '—';
+  fields.disabled = busy || !!pending || !menu.size;
+  submit.disabled = fields.disabled || !item;
+  retry.hidden = !pending || conflicted;
+  retry.disabled = busy;
+}
+
+async function loadMenu(notice = '') {
+  busy = true;
+  reload.hidden = true;
+  menu.clear();
+  product.replaceChildren(new Option('Pilih topping', ''));
+  message.textContent = notice || 'Memuatkan menu…';
+  updateForm();
+  try {
+    const { data, error } = await db.from('products')
+      .select('id,flavour,price_sen,is_available')
+      .eq('is_available', true).order('flavour');
+    if (error) throw error;
+    menu = new Map(data.map((item) => [item.id, item]));
+    for (const item of menu.values()) {
+      const label = item.flavour + ' · ' + money.format(item.price_sen / 100);
+      product.add(new Option(label, item.id));
+    }
+    message.textContent = [notice, menu.size ? '' : 'Pesanan sedang ditutup.']
+      .filter(Boolean).join(' ');
+    reload.hidden = !!menu.size;
+  } catch {
+    message.textContent = [notice, 'Menu gagal dimuatkan. Muat semula menu.']
+      .filter(Boolean).join(' ');
+    reload.hidden = false;
+  } finally {
+    busy = false;
+    updateForm();
+  }
+}
+
+async function sendOrder() {
+  if (busy || !pending || conflicted) return;
+  busy = true;
+  updateForm();
+  message.textContent = 'Sedang menghantar pesanan…';
+  try {
+    const { data, error } = await db.rpc('place_order', pending);
+    if (error?.message === 'request_conflict') {
+      conflicted = true;
+      message.textContent = 'Percubaan ini bercanggah. Semak dengan penjual.';
+      return;
+    }
+    if (['invalid_order', 'product_unavailable'].includes(error?.message)) {
+      sessionStorage.removeItem(storageKey);
+      pending = null;
+      await loadMenu(error.message === 'product_unavailable'
+        ? 'Topping itu sudah tidak tersedia.'
+        : 'Pesanan ditolak. Semak maklumat dan cuba lagi.');
+      return;
+    }
+    if (error || typeof data !== 'string' || !uuid.test(data)) {
+      throw new Error('Pesanan belum dapat disahkan.');
+    }
+    sessionStorage.removeItem(storageKey);
+    pending = null;
+    form.reset();
+    reference.textContent = 'Rujukan pesanan: ' + data;
+    await loadMenu('Pesanan telah direkodkan. Simpan rujukan ini.');
+  } catch {
+    message.textContent =
+      'Belum dapat disahkan. Cuba semula di sini dengan pesanan yang sama.';
+  } finally {
+    busy = false;
+    updateForm();
+  }
+}
+
+form.addEventListener('input', updateForm);
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (busy || pending || !menu.has(product.value)) return;
+  const name = alias.value.trim();
+  if (!form.reportValidity() || !name) {
+    message.textContent = 'Masukkan nama panggilan yang sah.';
+    return;
+  }
+  try {
+    const attempt = {
+      p_product_id: product.value,
+      p_alias: name,
+      p_quantity: quantity.valueAsNumber,
+      p_request_id: crypto.randomUUID(),
+    };
+    sessionStorage.setItem(storageKey, JSON.stringify(attempt));
+    pending = attempt;
+    reference.textContent = '';
+    void sendOrder();
+  } catch {
+    message.textContent = 'Gagal menyediakan pesanan. Gunakan pelayar biasa melalui HTTPS.';
+  }
+});
+retry.addEventListener('click', sendOrder);
+reload.addEventListener('click', () => {
+  if (!busy && !pending) void loadMenu();
+});
+
+try {
+  db = connect();
+  storageKey = 'nachizzz.pending.' + db.supabaseUrl;
+  const saved = sessionStorage.getItem(storageKey);
+  if (saved) {
+    pending = JSON.parse(saved);
+    message.textContent = 'Sahkan percubaan terdahulu sebelum membuat pesanan baharu.';
+    updateForm();
+  } else {
+    void loadMenu();
+  }
+} catch (error) {
+  message.textContent = error.message;
+}
