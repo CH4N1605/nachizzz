@@ -16,7 +16,7 @@ const money = new Intl.NumberFormat('ms-MY', {
   style: 'currency', currency: 'MYR',
 });
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-let db, storageKey, pending;
+let db, storageKey, refKey, pending;
 let menu = new Map();
 let busy = false;
 let conflicted = false;
@@ -89,6 +89,7 @@ async function sendOrder() {
     sessionStorage.removeItem(storageKey);
     pending = null;
     form.reset();
+    try { localStorage.setItem(refKey, data); } catch { /* storage penuh atau disekat */ }
     reference.textContent = 'Rujukan pesanan: ' + data;
     await loadMenu('Pesanan telah direkodkan. Simpan rujukan ini.');
   } catch {
@@ -132,6 +133,13 @@ reload.addEventListener('click', () => {
 try {
   db = connect();
   storageKey = 'nachizzz.pending.' + db.supabaseUrl;
+  refKey = 'nachizzz.reference.' + db.supabaseUrl;
+  try {
+    const savedReference = localStorage.getItem(refKey);
+    if (savedReference && uuid.test(savedReference)) {
+      reference.textContent = 'Rujukan pesanan: ' + savedReference;
+    }
+  } catch { /* storage tidak tersedia; teruskan tanpa rujukan tersimpan */ }
   const saved = sessionStorage.getItem(storageKey);
   if (saved) {
     pending = JSON.parse(saved);
