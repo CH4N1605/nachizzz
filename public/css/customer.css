@@ -1,136 +1,103 @@
-/* =================================
-   NACHIZZZ - CUSTOMER WEBSITE
-================================= */
+main.wrap { max-width: 54rem; }
+.hero { display: grid; gap: 1.5rem; align-items: center; margin-bottom: 1.5rem; }
+.hero h1 { font-size: clamp(2.2rem, 7vw, 4.6rem); margin: .3em 0; }
+.hero img { display: block; width: 100%; height: auto; border-radius: 1rem; }
+.price { font-size: 1.8rem; font-weight: 800; color: var(--green); }
+.price small { font-size: 1rem; }
+#order-form fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+#order-form button { margin: 0 .25rem .35rem 0; }
+.order-reference { overflow-wrap: anywhere; font-weight: 700; color: var(--green); }
 
-main.wrap {
-  max-width: 70rem;
-  padding-block: 2.5rem 4rem;
+@media (min-width: 48rem) {
+  .hero:has(img) { grid-template-columns: 1.2fr 1fr; }
+  #order-form { max-width: 32rem; }
 }
+/* NACHIZZZ CUSTOMER DESIGN */
 
-/* HERO SECTION */
-
-.hero {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2rem;
-  align-items: center;
-  margin-bottom: 2.5rem;
-  padding: clamp(1.5rem, 5vw, 3.5rem);
-  background: #f5efbd;
-  border-radius: 1.5rem;
-  overflow: hidden;
-}
-
-.hero h1 {
-  color: #183d30;
-  font-size: clamp(2.3rem, 6vw, 4.5rem);
-  line-height: 1.05;
-  margin: .3em 0;
-  font-weight: 900;
-}
-
-.hero p {
-  color: #526456;
-  font-size: 1.05rem;
-}
-
-.hero img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 250px;
-  max-height: 380px;
-  object-fit: cover;
-  border-radius: 1.2rem;
-}
-
-/* PRODUCT PRICE */
-
-.price {
-  font-size: 2.2rem;
-  font-weight: 900;
-  color: #214c3c;
-  margin-top: 1rem;
-}
-
-.price small {
-  font-size: .95rem;
-  font-weight: 500;
-}
-
-/* HEADER */
-
+/* Header */
 .site-header {
+  padding: 1rem 0;
   background: #183d30;
-  padding: 1.2rem 0;
+  color: #fffdf2;
 }
 
 .site-header strong {
   font-size: 1.5rem;
-  letter-spacing: .12em;
+  letter-spacing: 2px;
 }
 
-/* ORDER CARD */
+/* Hero section */
+.hero {
+  padding: 1.5rem;
+  background: #f5efbd;
+  border-radius: 1rem;
+}
 
+.hero h1 {
+  color: #183d30;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.hero p {
+  color: #526456;
+  line-height: 1.6;
+}
+
+.hero img {
+  object-fit: cover;
+}
+
+/* Product price */
+.price {
+  color: var(--green);
+}
+
+.price small {
+  font-weight: 400;
+}
+
+/* Order card */
 .card {
-  max-width: 46rem;
-  margin-inline: auto;
-  padding: clamp(1.5rem, 4vw, 2.5rem);
+  padding: 1.5rem;
   background: #183d30;
   color: #fffdf2;
-  border: none;
-  border-radius: 1.5rem;
-  box-shadow: 0 12px 30px rgba(24, 61, 48, .12);
+  border-radius: 1rem;
 }
 
 .card h2 {
-  font-size: 1.8rem;
   color: #f5efbd;
-  margin-top: 0;
 }
 
 .card p {
-  color: #e1e8dd;
+  line-height: 1.6;
 }
 
-/* ORDER FORM */
-
-#order-form fieldset {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
+/* Form */
 #order-form label {
   display: block;
-  margin-top: 1rem;
-  margin-bottom: .4rem;
-  color: #fffdf2;
-  font-weight: 700;
+  margin: 1rem 0 .4rem;
+  font-weight: 600;
 }
 
 #order-form input,
 #order-form select {
   width: 100%;
-  min-height: 48px;
-  padding: .7rem;
-  border: 1px solid #d6d4b8;
-  border-radius: .7rem;
+  padding: .75rem;
+  border: 1px solid #d5d5c0;
+  border-radius: .6rem;
   background: #fffdf2;
   color: #183d30;
 }
 
 #order-form button {
-  margin: .5rem .3rem .3rem 0;
-  min-height: 48px;
-  padding: .7rem 1.2rem;
+  padding: .75rem 1.2rem;
   border: none;
-  border-radius: .7rem;
+  border-radius: .6rem;
   background: #d9ed70;
   color: #183d30;
-  font-weight: 800;
-  transition: .2s ease;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 #order-form button:disabled {
@@ -138,54 +105,14 @@ main.wrap {
   cursor: not-allowed;
 }
 
-#order-form button:not(:disabled):hover {
-  background: #c7df4e;
-  transform: translateY(-2px);
+#order-form input:focus-visible,
+#order-form select:focus-visible,
+#order-form button:focus-visible {
+  outline: 3px solid #d9ed70;
+  outline-offset: 3px;
 }
 
-#order-total {
-  color: #d9ed70;
-  font-size: 1.2rem;
-}
-
+/* Order information */
 .order-reference {
-  overflow-wrap: anywhere;
-  font-weight: 700;
-  color: #d9ed70 !important;
-}
-
-/* RESPONSIVE DESIGN */
-
-@media (min-width: 48rem) {
-  .hero:has(img) {
-    grid-template-columns: 1.2fr 1fr;
-  }
-
-  #order-form {
-    max-width: 32rem;
-  }
-}
-
-@media (max-width: 480px) {
-  main.wrap {
-    padding-top: 1.2rem;
-  }
-
-  .hero {
-    gap: 1rem;
-    padding: 1.2rem;
-    border-radius: 1rem;
-  }
-
-  .hero h1 {
-    font-size: 2.3rem;
-  }
-
-  .hero img {
-    min-height: 200px;
-  }
-
-  .card {
-    border-radius: 1rem;
-  }
+  color: #d9ed70;
 }
