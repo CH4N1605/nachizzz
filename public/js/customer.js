@@ -1,145 +1,269 @@
-import { connect } from './supabase.js';
 
-const byId = (id) => document.getElementById(id);
-const form = byId('order-form');
-const fields = byId('order-fields');
-const product = byId('product-id');
-const alias = byId('customer-alias');
-const quantity = byId('quantity');
-const submit = byId('submit-order');
-const retry = byId('retry-order');
-const reload = byId('reload-menu');
-const total = byId('order-total');
-const message = byId('order-message');
-const reference = byId('order-reference');
-const money = new Intl.NumberFormat('ms-MY', {
-  style: 'currency', currency: 'MYR',
+document.addEventListener("DOMContentLoaded", function () {
+
+    // PRODUCT INFORMATION
+
+    const PRICE = 3.00;
+
+    const MIN_QUANTITY = 1;
+
+    const MAX_QUANTITY = 20;
+
+
+    // ORDER STATE
+
+    let selectedFlavour = "Spicy";
+
+    let quantity = 1;
+
+
+    // HTML ELEMENTS
+
+    const flavourCards =
+        document.querySelectorAll(".flavour-card");
+
+    const selectButtons =
+        document.querySelectorAll(".select-product");
+
+    const increaseButton =
+        document.getElementById("increase");
+
+    const decreaseButton =
+        document.getElementById("decrease");
+
+    const quantityDisplay =
+        document.getElementById("quantity");
+
+    const summaryTopping =
+        document.getElementById("summary-topping");
+
+    const summaryQuantity =
+        document.getElementById("summary-quantity");
+
+    const totalPrice =
+        document.getElementById("total-price");
+
+    const customerName =
+        document.getElementById("customer-name");
+
+    const confirmButton =
+        document.getElementById("confirm-order");
+
+    const orderStatus =
+        document.getElementById("order-status");
+
+    const confirmation =
+        document.getElementById("order-confirmation");
+
+    const orderReference =
+        document.getElementById("order-reference");
+
+
+    // FORMAT CURRENCY
+
+    function formatCurrency(amount) {
+
+        return "RM" + amount.toFixed(2);
+
+    }
+
+
+    // UPDATE ORDER SUMMARY
+
+    function updateOrderSummary() {
+
+        const total = PRICE * quantity;
+
+        quantityDisplay.textContent = quantity;
+
+        summaryTopping.textContent =
+            selectedFlavour + " Nachos";
+
+        summaryQuantity.textContent = quantity;
+
+        totalPrice.textContent =
+            formatCurrency(total);
+
+        decreaseButton.disabled =
+            quantity <= MIN_QUANTITY;
+
+        increaseButton.disabled =
+            quantity >= MAX_QUANTITY;
+
+        decreaseButton.setAttribute(
+            "aria-disabled",
+            quantity <= MIN_QUANTITY
+        );
+
+        increaseButton.setAttribute(
+            "aria-disabled",
+            quantity >= MAX_QUANTITY
+        );
+
+    }
+
+// SELECT FLAVOUR
+
+function selectFlavour(flavour) {
+
+    selectedFlavour = flavour;
+
+    flavourCards.forEach(card => {
+
+        const isSelected =
+            card.dataset.flavour === flavour;
+
+        card.classList.toggle(
+            "selected",
+            isSelected
+        );
+
+        card.setAttribute(
+            "aria-pressed",
+            String(isSelected)
+        );
+
+    });
+
+    updateOrderSummary();
+
+}
+
+    flavourCards.forEach(card => {
+
+        card.addEventListener("click", function () {
+
+            selectFlavour(
+                this.dataset.flavour
+            );
+
+        });
+
+    });
+
+
+    // PRODUCT SHOWCASE BUTTONS
+
+    selectButtons.forEach(button => {
+
+        button.addEventListener("click", function () {
+
+            selectFlavour(
+                this.dataset.flavour
+            );
+
+            document
+                .getElementById("order")
+                .scrollIntoView({
+                    behavior: "smooth"
+                });
+
+        });
+
+    });
+
+
+    // INCREASE QUANTITY
+
+    increaseButton.addEventListener("click", function () {
+
+        if (quantity < MAX_QUANTITY) {
+
+            quantity++;
+
+            updateOrderSummary();
+
+        }
+
+    });
+
+
+    // DECREASE QUANTITY
+
+    decreaseButton.addEventListener("click", function () {
+
+        if (quantity > MIN_QUANTITY) {
+
+            quantity--;
+
+            updateOrderSummary();
+
+        }
+
+    });
+
+
+    // SHOW STATUS MESSAGE
+
+    function showStatus(message) {
+
+        orderStatus.textContent = message;
+
+        orderStatus.hidden = false;
+
+    }
+
+
+    // DEMO ORDER SUBMISSION
+    // NOT CONNECTED TO SUPABASE
+
+    confirmButton.addEventListener("click", function () {
+
+        const name = customerName.value.trim();
+
+        if (!name) {
+
+            showStatus(
+                "Please enter your name before ordering."
+            );
+
+            customerName.focus();
+
+            return;
+
+        }
+
+
+        if (name.length > 50) {
+
+            showStatus("Name is too long.");
+
+            return;
+
+        }
+
+
+        const order = {
+
+            customerName: name,
+
+            topping: selectedFlavour,
+
+            quantity: quantity,
+
+            unitPrice: PRICE,
+
+            totalPrice: PRICE * quantity
+
+        };
+
+
+        console.log("Demo Order:", order);
+
+
+        // DEMO ONLY
+
+        showStatus(
+            "Demo only: Order details are ready. No order has been submitted."
+        );
+
+        confirmation.hidden = true;
+
+    });
+
+
+    // INITIAL DISPLAY
+
+    updateOrderSummary();
+
 });
-const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-let db, storageKey, pending;
-let menu = new Map();
-let busy = false;
-let conflicted = false;
-
-function updateForm() {
-  const item = menu.get(product.value);
-  const count = quantity.valueAsNumber;
-  total.textContent = item && Number.isInteger(count) && count >= 1 && count <= 10
-    ? money.format(item.price_sen * count / 100)
-    : '—';
-  fields.disabled = busy || !!pending || !menu.size;
-  submit.disabled = fields.disabled || !item;
-  retry.hidden = !pending || conflicted;
-  retry.disabled = busy;
-}
-
-async function loadMenu(notice = '') {
-  busy = true;
-  reload.hidden = true;
-  menu.clear();
-  product.replaceChildren(new Option('Pilih topping', ''));
-  message.textContent = notice || 'Memuatkan menu…';
-  updateForm();
-  try {
-    const { data, error } = await db.from('products')
-      .select('id,flavour,price_sen,is_available')
-      .eq('is_available', true).order('flavour');
-    if (error) throw error;
-    menu = new Map(data.map((item) => [item.id, item]));
-    for (const item of menu.values()) {
-      const label = item.flavour + ' · ' + money.format(item.price_sen / 100);
-      product.add(new Option(label, item.id));
-    }
-    message.textContent = [notice, menu.size ? '' : 'Pesanan sedang ditutup.']
-      .filter(Boolean).join(' ');
-    reload.hidden = !!menu.size;
-  } catch {
-    message.textContent = [notice, 'Menu gagal dimuatkan. Muat semula menu.']
-      .filter(Boolean).join(' ');
-    reload.hidden = false;
-  } finally {
-    busy = false;
-    updateForm();
-  }
-}
-
-async function sendOrder() {
-  if (busy || !pending || conflicted) return;
-  busy = true;
-  updateForm();
-  message.textContent = 'Sedang menghantar pesanan…';
-  try {
-    const { data, error } = await db.rpc('place_order', pending);
-    if (error?.message === 'request_conflict') {
-      conflicted = true;
-      message.textContent = 'Percubaan ini bercanggah. Semak dengan penjual.';
-      return;
-    }
-    if (['invalid_order', 'product_unavailable'].includes(error?.message)) {
-      sessionStorage.removeItem(storageKey);
-      pending = null;
-      await loadMenu(error.message === 'product_unavailable'
-        ? 'Topping itu sudah tidak tersedia.'
-        : 'Pesanan ditolak. Semak maklumat dan cuba lagi.');
-      return;
-    }
-    if (error || typeof data !== 'string' || !uuid.test(data)) {
-      throw new Error('Pesanan belum dapat disahkan.');
-    }
-    sessionStorage.removeItem(storageKey);
-    pending = null;
-    form.reset();
-    reference.textContent = 'Rujukan pesanan: ' + data;
-    await loadMenu('Pesanan telah direkodkan. Simpan rujukan ini.');
-  } catch {
-    message.textContent =
-      'Belum dapat disahkan. Cuba semula di sini dengan pesanan yang sama.';
-  } finally {
-    busy = false;
-    updateForm();
-  }
-}
-
-form.addEventListener('input', updateForm);
-form.addEventListener('submit', (event) => {
-  event.preventDefault();
-  if (busy || pending || !menu.has(product.value)) return;
-  const name = alias.value.trim();
-  if (!form.reportValidity() || !name) {
-    message.textContent = 'Masukkan nama panggilan yang sah.';
-    return;
-  }
-  try {
-    const attempt = {
-      p_product_id: product.value,
-      p_alias: name,
-      p_quantity: quantity.valueAsNumber,
-      p_request_id: crypto.randomUUID(),
-    };
-    sessionStorage.setItem(storageKey, JSON.stringify(attempt));
-    pending = attempt;
-    reference.textContent = '';
-    void sendOrder();
-  } catch {
-    message.textContent = 'Gagal menyediakan pesanan. Gunakan pelayar biasa melalui HTTPS.';
-  }
-});
-retry.addEventListener('click', sendOrder);
-reload.addEventListener('click', () => {
-  if (!busy && !pending) void loadMenu();
-});
-
-try {
-  db = connect();
-  storageKey = 'nachizzz.pending.' + db.supabaseUrl;
-  const saved = sessionStorage.getItem(storageKey);
-  if (saved) {
-    pending = JSON.parse(saved);
-    message.textContent = 'Sahkan percubaan terdahulu sebelum membuat pesanan baharu.';
-    updateForm();
-  } else {
-    void loadMenu();
-  }
-} catch (error) {
-  message.textContent = error.message;
-}
