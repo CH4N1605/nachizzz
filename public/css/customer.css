@@ -7,18 +7,24 @@ main.wrap { max-width: 54rem; }
 #order-form fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 #order-form button { margin: 0 .25rem .35rem 0; }
 .order-reference { overflow-wrap: anywhere; font-weight: 700; color: var(--green); }
+```css
+/* =================================
+   NACHIZZZ - CUSTOMER WEBSITE
+================================= */
 
-@media (min-width: 48rem) {
-  .hero:has(img) { grid-template-columns: 1.2fr 1fr; }
-  #order-form { max-width: 32rem; }
+/* MAIN CONTAINER */
+
+main.wrap {
+  max-width: 70rem;
+  padding-block: 2.5rem 4rem;
 }
-/* NACHIZZZ CUSTOMER DESIGN */
 
-/* Header */
+/* HEADER */
+
 .site-header {
   padding: 1rem 0;
-  background: #183d30;
-  color: #fffdf2;
+  background: #6B3823;
+  color: #FFF8E9;
 }
 
 .site-header strong {
@@ -26,93 +32,147 @@ main.wrap { max-width: 54rem; }
   letter-spacing: 2px;
 }
 
-/* Hero section */
+/* HERO SECTION */
+
 .hero {
-  padding: 1.5rem;
-  background: #f5efbd;
-  border-radius: 1rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: center;
+  margin-bottom: 2.5rem;
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+  background: #FFF1CF;
+  border-radius: 1.5rem;
+  overflow: hidden;
 }
 
 .hero h1 {
-  color: #183d30;
+  color: #6B3823;
+  font-size: clamp(2.3rem, 6vw, 4.5rem);
+  line-height: 1.05;
+  margin: .3em 0;
   font-weight: 900;
-  line-height: 1.1;
 }
 
 .hero p {
-  color: #526456;
+  color: #76513C;
   line-height: 1.6;
 }
 
 .hero img {
+  display: block;
+  width: 100%;
+  height: auto;
   object-fit: cover;
+  border-radius: 1rem;
 }
 
-/* Product price */
+/* PRODUCT PRICE */
+
 .price {
-  color: var(--green);
+  color: #C66A32;
+  font-size: 1.8rem;
+  font-weight: 800;
 }
 
 .price small {
+  font-size: 1rem;
   font-weight: 400;
 }
 
-/* Order card */
+/* ORDER CARD */
+
 .card {
+  background: #183D30;
+  color: #FFFDF2;
   padding: 1.5rem;
-  background: #183d30;
-  color: #fffdf2;
   border-radius: 1rem;
 }
 
 .card h2 {
-  color: #f5efbd;
+  color: #F8E5A6;
 }
 
 .card p {
+  color: #F5E5D0;
   line-height: 1.6;
 }
 
-/* Form */
+/* ORDER FORM */
+
+#order-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
 #order-form label {
   display: block;
   margin: 1rem 0 .4rem;
-  font-weight: 600;
 }
 
 #order-form input,
 #order-form select {
   width: 100%;
   padding: .75rem;
-  border: 1px solid #d5d5c0;
+  border: 1px solid #E9A441;
   border-radius: .6rem;
-  background: #fffdf2;
-  color: #183d30;
+  background: #FFF8E9;
+  color: #6B3823;
 }
 
 #order-form button {
+  margin: 0 .25rem .35rem 0;
   padding: .75rem 1.2rem;
   border: none;
   border-radius: .6rem;
-  background: #d9ed70;
-  color: #183d30;
+  background: #E9A441;
+  color: #4A2819;
   font-weight: 700;
   cursor: pointer;
 }
 
+#order-form button:not(:disabled):hover {
+  background: #D98A35;
+}
+
 #order-form button:disabled {
-  opacity: .5;
   cursor: not-allowed;
 }
+
+/* INPUT FOCUS */
 
 #order-form input:focus-visible,
 #order-form select:focus-visible,
 #order-form button:focus-visible {
-  outline: 3px solid #d9ed70;
+  outline: 3px solid #F8E5A6;
   outline-offset: 3px;
 }
 
-/* Order information */
-.order-reference {
-  color: #d9ed70;
+/* ORDER INFORMATION */
+
+#order-total {
+  color: #F8E5A6;
 }
+
+.order-reference {
+  color: #F8E5A6;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (min-width: 48rem) {
+
+  .hero:has(img) {
+    grid-template-columns: 1.2fr 1fr;
+  }
+
+  #order-form {
+    max-width: 32rem;
+  }
+
+}
+```
