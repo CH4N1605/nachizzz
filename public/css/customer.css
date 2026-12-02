@@ -6,20 +6,16 @@ main.wrap { max-width: 54rem; }
 .price small { font-size: 1rem; }
 #order-form fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 #order-form button { margin: 0 .25rem .35rem 0; }
-.order-reference { overflow-wrap: anywhere; font-weight: 700; color: var(--green); }
-```css
+.order-reference { overflow-wrap: anywhere; font-weight: 700; color: var(--green); 
+}
+
 /* =================================
    NACHIZZZ - CUSTOMER WEBSITE
 ================================= */
-
-/* MAIN CONTAINER */
-
 main.wrap {
   max-width: 70rem;
   padding-block: 2.5rem 4rem;
 }
-
-/* HEADER */
 
 .site-header {
   padding: 1rem 0;
@@ -31,9 +27,6 @@ main.wrap {
   font-size: 1.5rem;
   letter-spacing: 2px;
 }
-
-/* HERO SECTION */
-
 .hero {
   display: grid;
   grid-template-columns: 1fr;
@@ -67,8 +60,6 @@ main.wrap {
   border-radius: 1rem;
 }
 
-/* PRODUCT PRICE */
-
 .price {
   color: #C66A32;
   font-size: 1.8rem;
@@ -80,7 +71,6 @@ main.wrap {
   font-weight: 400;
 }
 
-/* ORDER CARD */
 
 .card {
   background: #183D30;
@@ -97,8 +87,6 @@ main.wrap {
   color: #F5E5D0;
   line-height: 1.6;
 }
-
-/* ORDER FORM */
 
 #order-form fieldset {
   margin: 0;
@@ -141,16 +129,12 @@ main.wrap {
   cursor: not-allowed;
 }
 
-/* INPUT FOCUS */
-
 #order-form input:focus-visible,
 #order-form select:focus-visible,
 #order-form button:focus-visible {
   outline: 3px solid #F8E5A6;
   outline-offset: 3px;
 }
-
-/* ORDER INFORMATION */
 
 #order-total {
   color: #F8E5A6;
@@ -162,11 +146,8 @@ main.wrap {
   font-weight: 700;
 }
 
-/* RESPONSIVE DESIGN */
-
 @media (min-width: 48rem) {
-
-  .hero:has(img) {
+     .hero{
     grid-template-columns: 1.2fr 1fr;
   }
 
@@ -175,4 +156,3 @@ main.wrap {
   }
 
 }
-```
