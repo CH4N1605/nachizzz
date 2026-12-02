@@ -180,7 +180,8 @@
 .dash {
   display: grid;
   padding: 0;
-  overflow: hidden;
+  overflow: visible;
+  min-height: 100vh;
   background: var(--panel);
 
   margin-bottom: 3rem;
@@ -205,12 +206,9 @@
   overflow-y: auto;
 }
 
-.dash {
-  min-height: 100vh;
-  overflow: visible;
-}
-
 .content {
+  padding: clamp(1rem, 3vw, 2rem);
+  min-width: 0;
   min-height: 100vh;
   padding-bottom: 4rem;
 }
@@ -244,11 +242,6 @@
 
 .side button:hover {
   background: #fff1c2;
-}
-
-.content {
-  padding: clamp(1rem, 3vw, 2rem);
-  min-width: 0;
 }
 
 /* Desktop dashboard layout */
@@ -313,7 +306,7 @@ th,
 td {
   border-bottom: 1px solid var(--line);
   text-align: left;
-  padding: .7rem .6rem;
+  padding: .9rem .7rem;
 }
 
 th {
@@ -322,7 +315,7 @@ th {
 }
 
 tbody tr:hover {
-  background: #fff8e9;
+  background: #fff4d6;
 }
 
 td:first-child {
@@ -487,37 +480,9 @@ td:nth-child(3) {
   margin-top: 1.5rem;
   margin-bottom: .8rem;
 }
+
 /* Table hover animation */
 
 tbody tr {
   transition: background-color .2s ease;
-}
-
-tbody tr:hover {
-  background: #fff4d6;
-}
-
-th {
-  padding: .9rem .7rem;
-}
-
-td {
-  padding: .85rem .7rem;
-}
-
-/* Dashboard scrolling */
-
-.seller-page {
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-
-.dash {
-  min-height: 100vh;
-  overflow: visible;
-}
-
-.content {
-  min-height: 100vh;
-  padding-bottom: 4rem;
 }
