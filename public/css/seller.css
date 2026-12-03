@@ -572,3 +572,238 @@ tbody tr {
     transform: translateY(-6px);
   }
 }
+
+/* ============================================================
+   DASHBOARD PENJUAL (selepas log masuk)
+   Semua peraturan di bawah hanya aktif apabila #seller-panel
+   kelihatan, jadi skrin log masuk tidak terjejas.
+   ============================================================ */
+
+/* Header atas dashboard: perang gelap + teks krim */
+
+.seller-page:has(#seller-panel:not([hidden])) .site-header {
+  background: var(--dark-brown);
+  color: #fff4d6;
+  border-bottom: 3px solid var(--gold);
+  padding: .9rem 0;
+}
+
+.seller-page:has(#seller-panel:not([hidden])) .site-header .wrap {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+
+/* Tajuk dashboard menggantikan "Welcome back!" selepas log masuk */
+
+.seller-page:has(#seller-panel:not([hidden])) h1 {
+  font-size: 0;
+  margin: 1.75rem 0 .75rem;
+  transform: none;
+  text-shadow: none;
+}
+
+.seller-page:has(#seller-panel:not([hidden])) h1::after {
+  content: "Dashboard Penjual";
+  display: inline-block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--dark-brown);
+}
+
+/* Notis staging / mesej status pada dashboard: kad krim dengan garis emas */
+
+.seller-page:has(#seller-panel:not([hidden])) #seller-message {
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-left: .35rem solid var(--gold);
+  border-radius: .6rem;
+  padding: .6rem .9rem;
+  margin: 0 0 1.25rem;
+  max-width: 46rem;
+}
+
+/* Butang sidebar: Muat semula dan Log keluar */
+
+.side button {
+  min-height: 44px;
+  padding: .55rem .9rem;
+  border-radius: .6rem;
+  font-weight: 700;
+  transition:
+    background-color .2s ease,
+    transform .2s ease,
+    box-shadow .2s ease;
+}
+
+.side button:not(:disabled):hover {
+  background: #fff1c2;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(56, 37, 24, .12);
+}
+
+.side button:not(:disabled):active {
+  transform: translateY(0) scale(.98);
+}
+
+.side #sign-out {
+  background: var(--dark-brown);
+  color: #fff4d6;
+  border-color: var(--dark-brown);
+}
+
+.side #sign-out:not(:disabled):hover {
+  background: #4d3423;
+  box-shadow: 0 6px 14px rgba(56, 37, 24, .25);
+}
+
+.side button:disabled {
+  opacity: .6;
+}
+
+/* Butang tindakan baris (Preparing, Ready, Completed, Batal) */
+
+.row-actions button {
+  min-height: 38px;
+  padding: .35rem .85rem;
+  border-radius: .55rem;
+  font-weight: 700;
+  font-size: .88rem;
+  background: var(--gold);
+  border-color: var(--gold-dark);
+  color: var(--dark-brown);
+  transition:
+    background-color .2s ease,
+    transform .2s ease,
+    box-shadow .2s ease;
+}
+
+.row-actions button:not(:disabled):hover {
+  background: #ffc94d;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(56, 37, 24, .16);
+}
+
+.row-actions button:not(:disabled):active {
+  transform: translateY(0) scale(.98);
+}
+
+.row-actions button[aria-label^="Batal"] {
+  background: #ffffff;
+  color: #8a3b1f;
+  border-color: #b0552f;
+}
+
+.row-actions button[aria-label^="Batal"]:not(:disabled):hover {
+  background: #f9e6dc;
+  box-shadow: 0 5px 12px rgba(138, 59, 31, .18);
+}
+
+.row-actions button:disabled {
+  opacity: .55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side button,
+  .row-actions button {
+    transition: none;
+  }
+
+  .side button:not(:disabled):hover,
+  .row-actions button:not(:disabled):hover {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+/* Jadual: keterbacaan dan penjajaran lajur nombor */
+
+.seller-page th {
+  font-size: .92rem;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+
+.seller-page td:nth-child(5),
+.seller-page td:nth-child(6) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.seller-page th:nth-child(5),
+.seller-page th:nth-child(6) {
+  text-align: right;
+}
+
+.seller-page td:nth-child(7) {
+  white-space: nowrap;
+}
+
+/* Pagination: butang Sebelum / Seterusnya dan label halaman */
+
+.pages button {
+  min-height: 40px;
+  padding: .4rem 1rem;
+  border-radius: .6rem;
+  font-weight: 700;
+  transition:
+    background-color .2s ease,
+    transform .2s ease,
+    box-shadow .2s ease;
+}
+
+.pages button:not(:disabled):hover {
+  background: #ffc94d;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(56, 37, 24, .14);
+}
+
+.pages button:not(:disabled):active {
+  transform: translateY(0) scale(.98);
+}
+
+.pages #page-label {
+  padding: 0 .5rem;
+  font-weight: 700;
+  color: var(--muted);
+  align-self: center;
+}
+
+/* Responsif dashboard: tablet dan telefon */
+
+@media (max-width: 56rem) {
+  .seller-page:has(#seller-panel:not([hidden])) h1 {
+    margin: 1.25rem 0 .6rem;
+  }
+
+  .content {
+    min-height: auto;
+    padding-bottom: 2.5rem;
+  }
+
+  .dash {
+    min-height: auto;
+  }
+}
+
+@media (max-width: 40rem) {
+  .seller-page:has(#seller-panel:not([hidden])) .site-header .wrap {
+    justify-content: center;
+  }
+
+  .seller-page:has(#seller-panel:not([hidden])) h1::after {
+    font-size: clamp(1.35rem, 6vw, 1.6rem);
+  }
+
+  .side button {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+
+  .pages {
+    justify-content: center;
+  }
+}
