@@ -486,3 +486,51 @@ td:nth-child(3) {
 tbody tr {
   transition: background-color .2s ease;
 }
+/* Susun atur borang log masuk seller */
+.seller-page #login-form label {
+  display: block;
+  margin-bottom: .35rem;
+  font-weight: 700;
+}
+
+.seller-page #login-form input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0;
+  padding: .55rem .7rem;
+  border: 1px solid #a8957d;
+  border-radius: .45rem;
+  background: #fff;
+}
+
+.seller-page #login-button {
+  min-height: 44px;
+  border: 1px solid #d6b678;
+  border-radius: .45rem;
+  background: #f5b82e;
+  color: #382518;
+  font-weight: 700;
+}
+
+.seller-page #login-button:disabled {
+  background: #efeadd;
+  border-color: #dfcba8;
+  color: #5a5143;
+  cursor: default;
+}
+
+/* Kedudukan tulisan NACHIZZZ pada skrin log masuk */
+.seller-page:has(#login-form:not([hidden])) .site-header {
+  padding: 1rem 0;
+  color: #fff;
+}
+
+.seller-page:has(#login-form:not([hidden])) .site-header .wrap {
+  width: min(70rem, 92%);
+  margin-inline: auto;
+}
+
+.seller-page:has(#login-form:not([hidden])) .site-header strong {
+  letter-spacing: .12em;
+}
