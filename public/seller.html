@@ -4,15 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>NACHIZZZ | Dashboard Penjual</title>
+  <title>NACHIZZZ | Seller Dashboard</title>
   <link rel="stylesheet" href="./css/common.css">
   <link rel="stylesheet" href="./css/seller.css">
 </head>
-<body>
+<body class="seller-page">
   <header class="site-header"><div class="wrap"><strong>NACHIZZZ</strong></div></header>
   <main class="wrap">
-    <h1>Dashboard penjual</h1>
-    <p id="seller-message" role="status" aria-live="polite">Menyemak sambungan…</p>
+    <h1>Welcome back!</h1>
+
+    <p id="seller-message" aria-live="polite"></p>
+
     <form id="login-form" class="card login">
       <label for="seller-email">E-mel</label>
       <input id="seller-email" type="email" autocomplete="username" required>
@@ -20,32 +22,44 @@
       <input id="seller-password" type="password" autocomplete="current-password" required>
       <button id="login-button" type="submit" disabled>Log masuk</button>
     </form>
-    <section id="seller-panel" class="card" aria-labelledby="orders-title" hidden>
-      <div class="toolbar">
-        <h2 id="orders-title">Pesanan</h2>
+
+    <section id="seller-panel" class="card dash" aria-labelledby="orders-title" hidden>
+      <nav class="side" aria-label="Menu penjual">
+        <p class="side-brand">NACHIZZZ</p>
+        <p class="side-item" aria-current="page">Pesanan</p>
         <button id="refresh-orders" type="button">Muat semula</button>
         <button id="sign-out" type="button">Log keluar</button>
-      </div>
-      <div class="table-region" tabindex="0" role="region" aria-label="Jadual pesanan">
-        <table>
-          <thead>
-            <tr><th scope="col">Rujukan</th><th scope="col">Masa MYT</th>
-              <th scope="col">Alias</th><th scope="col">Topping</th>
-              <th scope="col">Pek</th><th scope="col">Jumlah</th>
-              <th scope="col">Status</th><th scope="col">Tindakan</th></tr>
-          </thead>
-          <tbody id="orders-body"></tbody>
-        </table>
-      </div>
-      <div class="toolbar pages">
-        <button id="prev-page" type="button" disabled>Sebelum</button>
-        <span id="page-label"></span>
-        <button id="next-page" type="button" disabled>Seterusnya</button>
+      </nav>
+
+      <div class="content">
+        <div class="toolbar">
+          <h2 id="orders-title">Pesanan</h2>
+        </div>
+
+        <div class="table-region" tabindex="0" role="region" aria-label="Jadual pesanan">
+          <table>
+            <thead>
+              <tr><th scope="col">Rujukan</th><th scope="col">Masa MYT</th>
+                <th scope="col">Alias</th><th scope="col">Topping</th>
+                <th scope="col">Pek</th><th scope="col">Jumlah</th>
+                <th scope="col">Status</th><th scope="col">Tindakan</th></tr>
+            </thead>
+            <tbody id="orders-body"></tbody>
+          </table>
+        </div>
+
+        <div class="toolbar pages">
+          <button id="prev-page" type="button" disabled>Sebelum</button>
+          <span id="page-label"></span>
+          <button id="next-page" type="button" disabled>Seterusnya</button>
+        </div>
       </div>
     </section>
     <noscript>Aktifkan JavaScript untuk menggunakan dashboard.</noscript>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0"></script>
   <script type="module" src="./js/seller.js"></script>
+  <!-- Optional P1, add only after Ihsan/Wan agree: -->
+  <!-- <script type="module" src="./js/seller-summary.js"></script> -->
 </body>
 </html>
