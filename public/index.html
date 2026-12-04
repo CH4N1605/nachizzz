@@ -1,152 +1,335 @@
 <!DOCTYPE html>
-<html lang="ms">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Order your favourite NACHIZZZ nachos. Choose Spicy or BBQ.">
-  <title>NACHIZZZ | Big Crunch. Bigger Cravings.</title>
-  <link rel="stylesheet" href="css/common.css">
-  <link rel="stylesheet" href="css/customer.css">
+
+<html lang="ms"> <head>   <meta charset="UTF-8">   <meta name="viewport" content="width=device-width, initial-scale=1.0">   <meta name="description" content="Order your favourite NACHIZZZ nachos. Choose Spicy or BBQ.">   <title>NACHIZZZ | Big Crunch. Bigger Cravings.</title>
+
+  <link rel="stylesheet" href="css/common.css">   <link rel="stylesheet" href="css/customer.css">
+
   <!-- Supabase JS v2 mesti dimuatkan sebelum customer.js module. -->
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script type="module" src="js/customer.js"></script>
+
 </head>
+
 <body>
+
+  <!-- NAVIGATION -->
+
   <header class="navbar">
-    <a href="#home" class="logo" aria-label="NACHIZZZ Home">NACHIZZZ<span>®</span></a>
-    <nav class="nav-links" aria-label="Main navigation">
-      <a href="#home">Home</a>
-      <a href="#menu">Our Menu</a>
-      <a href="#how-to-order">How to Order</a>
-    </nav>
-    <a href="#order" class="nav-button">ORDER NOW</a>
+
+<a href="#home" class="logo" aria-label="NACHIZZZ Home">
+  NACHIZZZ<span>®</span>
+</a>
+
+<nav class="nav-links" aria-label="Main navigation">
+  <a href="#home">Home</a>
+  <a href="#menu">Our Menu</a>
+  <a href="#how-to-order">How to Order</a>
+</nav>
+
   </header>
 
   <main>
-    <section class="hero" id="home">
-      <div class="hero-content">
-        <span class="hero-label">CRUNCH TIME IS HERE!</span>
-        <h1>BIG CRUNCH.<br><span>BIGGER CRAVINGS.</span></h1>
-        <p>Crispy nachos, bold flavours and delicious cheese sauce. Your cravings deserve this.</p>
-        <div class="hero-buttons"><a href="#order" class="primary-button">ORDER NOW →</a></div>
-        <div class="hero-price">Freshly packed nachos <strong>· 70g+</strong></div>
-      </div>
-      <div class="hero-image">
-        <img src="assets/spicy.jpeg" alt="NACHIZZZ spicy nachos">
-        <div class="floating-label">70g+ / PACK</div>
-      </div>
-    </section>
 
-    <section class="menu-section" id="menu">
-      <div class="section-heading">
-        <span>OUR FLAVOURS</span>
-        <h2>PICK YOUR <span>CRUNCH.</span></h2>
-        <p>Two bold flavours. One irresistible experience.</p>
-      </div>
-      <div class="product-grid">
-        <article class="product-card">
-          <div class="product-image">
-            <img src="assets/spicy new.jpg" alt="Spicy Nachos">
-            <span class="product-badge">BOLD &amp; SPICY</span>
-          </div>
-          <div class="product-details">
-            <h3>🌶️ Spicy Nachos</h3>
-            <p>A spicy flavour for those who love a little extra kick.</p>
-            <div class="product-bottom"><strong>Choose below</strong><a class="select-product" href="#order">ORDER</a></div>
-          </div>
-        </article>
-        <article class="product-card">
-          <div class="product-image">
-            <img src="assets/bbq.jpeg" alt="BBQ Nachos">
-            <span class="product-badge">SMOKY &amp; SAVOURY</span>
-          </div>
-          <div class="product-details">
-            <h3>🔥 BBQ Nachos</h3>
-            <p>Enjoy a smoky and savoury flavour in every crunchy bite.</p>
-            <div class="product-bottom"><strong>Choose below</strong><a class="select-product" href="#order">ORDER</a></div>
-          </div>
-        </article>
-      </div>
-    </section>
+<!-- HERO SECTION -->
+<section class="hero" id="home">
 
-    <section class="order-section" id="order">
-      <div class="section-heading">
-        <span>YOUR ORDER STARTS HERE</span>
-        <h2>BUILD YOUR <span>CRUNCH.</span></h2>
-        <p>Choose your favourite flavour and quantity.</p>
+  <div class="hero-content">
+
+    <span class="hero-label">CRUNCH TIME IS HERE!</span>
+
+    <h1>
+      BIG CRUNCH.<br>
+      <span>BIGGER CRAVINGS.</span>
+    </h1>
+
+    <p>
+      Crispy nachos, bold flavours and delicious cheese sauce.
+      Your cravings deserve this.
+    </p>
+
+    <div class="hero-buttons">
+      <a href="#order" class="primary-button">
+        ORDER NOW →
+      </a>
+    </div>
+
+    <div class="hero-price">
+      Freshly packed nachos <strong>· 70g+</strong>
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- MENU SECTION -->
+<section class="menu-section" id="menu">
+
+  <div class="section-heading">
+    <span>OUR FLAVOURS</span>
+    <h2>PICK YOUR <span>CRUNCH.</span></h2>
+    <p>Two bold flavours. One irresistible experience.</p>
+  </div>
+
+  <div class="product-grid">
+
+    <article class="product-card">
+
+      <div class="product-image">
+        <img src="assets/spicy new.jpg" alt="Spicy Nachos">
+        <span class="product-badge">BOLD &amp; SPICY</span>
       </div>
 
-      <div class="order-container">
-        <form class="order-form" id="order-form">
-          <h3>01. Choose Your Flavour</h3>
-          <fieldset id="order-fields">
-            <legend class="visually-hidden">Order details</legend>
-            <div class="form-group">
-              <label for="product-id">Flavour</label>
-              <select id="product-id" name="product_id" required>
-                <option value="">Loading menu…</option>
-              </select>
-            </div>
+      <div class="product-details">
+        <h3>🌶️ Spicy Nachos</h3>
+        <p>A spicy flavour for those who love a little extra kick.</p>
 
-            <div class="form-group">
-              <label for="customer-alias">02. Your Name</label>
-              <input type="text" id="customer-alias" name="customer_alias"
-                placeholder="Enter your name" minlength="1" maxlength="40"
-                autocomplete="name" required>
-              <small>1–40 characters.</small>
-            </div>
-
-            <div class="form-group">
-              <label for="quantity">03. Select Quantity</label>
-              <input type="number" id="quantity" name="quantity" min="1" max="10" step="1" value="1" required>
-            </div>
-
-            <div class="form-group order-total-row">
-              <span>Estimated total</span>
-              <strong id="order-total" aria-live="polite">—</strong>
-            </div>
-
-            <button type="submit" id="submit-order" class="submit-button" disabled>CONFIRM ORDER →</button>
-          </fieldset>
-          <button type="button" id="retry-order" class="secondary-button" hidden>RETRY SAME ORDER</button>
-          <button type="button" id="reload-menu" class="secondary-button" hidden>RELOAD MENU</button>
-          <p class="form-note">The final price is calculated using the current menu price.</p>
-        </form>
-
-        <aside class="summary-card" aria-label="Order summary">
-          <span class="summary-label">YOUR ORDER</span>
-          <h3>Order Summary</h3>
-          <div class="summary-divider"></div>
-          <p class="summary-note">Choose a flavour from the menu and enter your quantity. Your estimated total will appear here.</p>
-          <div class="summary-row"><span>Maximum quantity</span><strong>10 packs</strong></div>
-          <div class="summary-divider"></div>
-          <p class="summary-note">Cheese sauce included.</p>
-        </aside>
+        <div class="product-bottom">
+          <strong>Choose below</strong>
+          <a class="select-product" href="#order">ORDER</a>
+        </div>
       </div>
 
-      <p id="order-message" class="order-status" role="status" aria-live="polite">Loading menu…</p>
-      <div class="confirmation-card" aria-live="polite">
-        <div class="success-icon">✓</div>
-        <h2>Order Reference</h2>
-        <p id="order-reference" role="status" aria-live="polite"></p>
-      </div>
-    </section>
+    </article>
 
-    <section class="how-section" id="how-to-order">
-      <div class="section-heading"><span>SIMPLE &amp; EASY</span><h2>HOW TO <span>ORDER.</span></h2></div>
-      <div class="steps-grid">
-        <article class="step-card"><span>01</span><h3>Choose</h3><p>Pick your favourite NACHIZZZ flavour.</p></article>
-        <article class="step-card"><span>02</span><h3>Order</h3><p>Enter your details and submit your order.</p></article>
-        <article class="step-card"><span>03</span><h3>Collect</h3><p>Follow the seller's pickup instructions.</p></article>
+
+    <article class="product-card">
+
+      <div class="product-image">
+        <img src="assets/bbq.jpeg" alt="BBQ Nachos">
+        <span class="product-badge">SMOKY &amp; SAVOURY</span>
       </div>
-    </section>
+
+      <div class="product-details">
+        <h3>🔥 BBQ Nachos</h3>
+        <p>Enjoy a smoky and savoury flavour in every crunchy bite.</p>
+
+        <div class="product-bottom">
+          <strong>Choose below</strong>
+          <a class="select-product" href="#order">ORDER</a>
+        </div>
+      </div>
+
+    </article>
+
+  </div>
+</section>
+
+
+<!-- ORDER SECTION -->
+<section class="order-section" id="order">
+
+  <div class="section-heading">
+    <span>YOUR ORDER STARTS HERE</span>
+    <h2>BUILD YOUR <span>CRUNCH.</span></h2>
+    <p>Choose your favourite flavour and quantity.</p>
+  </div>
+
+  <div class="order-container">
+
+    <form class="order-form" id="order-form">
+
+      <h3>01. Choose Your Flavour</h3>
+
+      <fieldset id="order-fields">
+
+        <legend class="visually-hidden">Order details</legend>
+
+        <div class="form-group">
+          <label for="product-id">Flavour</label>
+
+          <select id="product-id" name="product_id" required>
+            <option value="">Loading menu…</option>
+          </select>
+        </div>
+
+
+        <div class="form-group">
+          <label for="customer-alias">02. Your Name</label>
+
+          <input
+            type="text"
+            id="customer-alias"
+            name="customer_alias"
+            placeholder="Enter your name"
+            minlength="1"
+            maxlength="40"
+            autocomplete="name"
+            required
+          >
+
+          <small>1–40 characters.</small>
+        </div>
+
+
+        <div class="form-group">
+          <label for="quantity">03. Select Quantity</label>
+
+          <input
+            type="number"
+            id="quantity"
+            name="quantity"
+            min="1"
+            max="10"
+            step="1"
+            value="1"
+            required
+          >
+        </div>
+
+
+        <div class="form-group order-total-row">
+          <span>Estimated total</span>
+          <strong id="order-total" aria-live="polite">—</strong>
+        </div>
+
+
+        <button
+          type="submit"
+          id="submit-order"
+          class="submit-button"
+          disabled
+        >
+          CONFIRM ORDER →
+        </button>
+
+      </fieldset>
+
+
+      <button
+        type="button"
+        id="retry-order"
+        class="secondary-button"
+        hidden
+      >
+        RETRY SAME ORDER
+      </button>
+
+      <button
+        type="button"
+        id="reload-menu"
+        class="secondary-button"
+        hidden
+      >
+        RELOAD MENU
+      </button>
+
+      <p class="form-note">
+        The final price is calculated using the current menu price.
+      </p>
+
+    </form>
+
+
+    <aside class="summary-card" aria-label="Order summary">
+
+      <span class="summary-label">YOUR ORDER</span>
+
+      <h3>Order Summary</h3>
+
+      <div class="summary-divider"></div>
+
+      <p class="summary-note">
+        Choose a flavour from the menu and enter your quantity.
+        Your estimated total will appear here.
+      </p>
+
+      <div class="summary-row">
+        <span>Maximum quantity</span>
+        <strong>10 packs</strong>
+      </div>
+
+      <div class="summary-divider"></div>
+
+      <p class="summary-note">
+        Cheese sauce included.
+      </p>
+
+    </aside>
+
+  </div>
+
+
+  <p
+    id="order-message"
+    class="order-status"
+    role="status"
+    aria-live="polite"
+  >
+    Loading menu…
+  </p>
+
+
+  <div class="confirmation-card" aria-live="polite">
+
+    <div class="success-icon">✓</div>
+
+    <h2>Order Reference</h2>
+
+    <p
+      id="order-reference"
+      role="status"
+      aria-live="polite"
+    ></p>
+
+  </div>
+
+</section>
+
+
+<!-- HOW TO ORDER SECTION -->
+<section class="how-section" id="how-to-order">
+
+  <div class="section-heading">
+    <span>SIMPLE &amp; EASY</span>
+    <h2>HOW TO <span>ORDER.</span></h2>
+  </div>
+
+  <div class="steps-grid">
+
+    <article class="step-card">
+      <span>01</span>
+      <h3>Choose</h3>
+      <p>Pick your favourite NACHIZZZ flavour.</p>
+    </article>
+
+    <article class="step-card">
+      <span>02</span>
+      <h3>Order</h3>
+      <p>Enter your details and submit your order.</p>
+    </article>
+
+    <article class="step-card">
+      <span>03</span>
+      <h3>Collect</h3>
+      <p>Follow the seller's pickup instructions.</p>
+    </article>
+
+  </div>
+
+</section>
+
   </main>
 
+  <!-- FOOTER -->
+
   <footer class="footer">
-    <a href="#home" class="footer-logo">NACHIZZZ®</a>
-    <p>BIG CRUNCH. BIGGER CRAVINGS.</p>
-    <p class="copyright">© 2026 NACHIZZZ. All rights reserved.</p>
-    <p class="team-credit">Developed by IWAS TROOPERS.</p>
+
+<a href="#home" class="footer-logo">NACHIZZZ®</a>
+
+<p>BIG CRUNCH. BIGGER CRAVINGS.</p>
+
+<p class="copyright">
+  © 2026 NACHIZZZ. All rights reserved.
+</p>
+
+<p class="team-credit">
+  Developed by IWAS TROOPERS.
+</p>
+
   </footer>
-</body>
-</html>
+
+</body> </html>
+

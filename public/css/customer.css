@@ -1279,3 +1279,104 @@ body {
   .flavour-options { grid-template-columns: 1fr; }
   .hero h1 { font-size: clamp(38px, 12vw, 54px); }
 }
+/* =====================================
+   NACHIZZZ - HERO & NAVBAR FINAL FIX
+===================================== */
+
+/* NAVBAR */
+.navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 8%;
+    gap: 30px;
+}
+
+/* NAVIGATION */
+.nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    margin-left: auto;
+}
+
+/* HERO - SINGLE COLUMN */
+.hero {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    min-height: 650px;
+    padding: 80px 8%;
+
+    background:
+        linear-gradient(
+            rgba(20, 15, 10, 0.55),
+            rgba(20, 15, 10, 0.55)
+        ),
+        url("../assets/background.jpeg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* HERO CONTENT */
+.hero-content {
+    width: 100%;
+    max-width: 760px;
+}
+
+/* HERO DESCRIPTION */
+.hero-content p {
+    max-width: 500px;
+}
+
+/* HERO BUTTON */
+.hero-buttons {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+
+    .navbar {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 16px;
+    }
+
+    .nav-links {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        width: 100%;
+        margin: 0;
+    }
+
+    .hero {
+        grid-template-columns: 1fr;
+        min-height: 550px;
+        padding: 60px 6%;
+    }
+
+    .hero-content {
+        max-width: 100%;
+    }
+
+}
+.order-section {
+    background:
+        linear-gradient(
+            rgba(0, 0, 0, 0.4),
+            rgba(0, 0, 0, 0.4)
+        ),
+        url("../assets/LOGO png.jpeg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
