@@ -1389,3 +1389,87 @@ body {
 .order-section p {
     color: #ffffff;
 }
+.payment-note {
+    background: #fff3d6;
+    border-left: 5px solid #e5a000;
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin: 20px 0;
+    color: #333;
+}
+
+.payment-note h3 {
+    color: #9b6500;
+    font-size: 17px;
+    margin-bottom: 8px;
+}
+
+.payment-note p {
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+/* COD Text Colours */
+
+.cod-highlight {
+    display: block;
+    color: red;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.cod-description {
+    display: block;
+    color: black;
+    font-weight: normal;
+}
+/* ===== PROFESSIONAL ORDER LAYOUT ===== */
+
+#order-fields {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 18px !important;
+    width: 100%;
+}
+
+/* Estimated Total */
+#order-fields .order-total-row {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    width: 100% !important;
+    box-sizing: border-box;
+    padding: 18px 20px;
+    margin: 0;
+    background: #fff8e8;
+    border: 1px solid #e5a000;
+    border-radius: 12px;
+}
+
+/* COD Payment */
+#order-fields .payment-note {
+    display: block !important;
+    width: 100% !important;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 18px 20px;
+    background: #fff3d6;
+    border-left: 5px solid #e5a000;
+    border-radius: 12px;
+}
+
+/* Confirm Order */
+#order-fields #submit-order {
+    display: block !important;
+    width: 100% !important;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 18px;
+    border-radius: 12px;
+}
+/* Loading Menu Text Colour */
+#order-message {
+    color: black !important;
+}
