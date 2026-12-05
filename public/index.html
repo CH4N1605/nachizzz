@@ -137,10 +137,12 @@
       </div>
 
       <p id="order-message" class="order-status" role="status" aria-live="polite">Loading menu…</p>
-      <div class="confirmation-card" aria-live="polite">
+      <div class="confirmation-card" id="confirmation-card" aria-live="polite" hidden>
         <div class="success-icon">✓</div>
         <h2>Order Reference</h2>
         <p id="order-reference" role="status" aria-live="polite"></p>
+        <button type="button" id="copy-reference" class="copy-button" hidden>Copy Reference</button>
+        <p id="copy-message" class="copy-message" role="status" aria-live="polite" hidden></p>
       </div>
     </section>
 

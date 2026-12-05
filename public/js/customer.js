@@ -13,6 +13,9 @@ const total = byId('order-total');
 const message = byId('order-message');
 const reference = byId('order-reference');
 const confirmation = byId('confirmation-card');
+const copyButton = byId('copy-reference');
+const copyMessage = byId('copy-message');
+let currentReference = '';
 const summaryNote = byId('summary-note');
 const summaryRows = byId('summary-rows');
 const summaryFlavour = byId('summary-flavour');
@@ -93,13 +96,40 @@ function showReference(text, { previous = false } = {}) {
   if (!text) {
     confirmation.hidden = true;
     reference.textContent = '';
+    copyButton.hidden = true;
+    copyMessage.hidden = true;
+    copyMessage.textContent = '';
+    currentReference = '';
     return;
   }
   confirmation.hidden = false;
   reference.textContent = (previous
     ? 'Rujukan pesanan terdahulu: '
     : 'Rujukan pesanan: ') + text;
+  copyButton.hidden = false;
+  copyMessage.hidden = true;
+  copyMessage.textContent = '';
+  currentReference = text;
 }
+
+async function copyReference() {
+  if (!currentReference) return;
+  const version = currentReference;
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('no-clipboard');
+    await navigator.clipboard.writeText(version);
+    if (version !== currentReference) return;
+    copyMessage.textContent = 'Rujukan disalin!';
+    copyMessage.hidden = false;
+  } catch {
+    if (version !== currentReference) return;
+    copyMessage.textContent = 'Gagal menyalin. Sila pilih teks rujukan dan salin secara manual.';
+    copyMessage.hidden = false;
+    try { reference.focus?.(); } catch { /* fokus pilihan; bukan kritikal */ }
+  }
+}
+
+copyButton.addEventListener('click', () => void copyReference());
 
 async function sendOrder() {
   if (busy || !pending || conflicted) return;

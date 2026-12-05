@@ -1285,3 +1285,23 @@ body {
 .summary-rows .summary-row, #summary-total-row { margin: 12px 0; font-size: 14px; }
 #summary-total-row strong { color: var(--primary); font-size: 26px; }
 #summary-note { margin: 0; }
+/* COPY REFERENCE BUTTON */
+.copy-button {
+  margin: 15px auto 0;
+  display: inline-block;
+  padding: 10px 18px;
+  border: 1px solid var(--dark);
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--dark);
+  font-weight: 800;
+}
+.copy-button:hover { background: #ffd54f; }
+.copy-button[hidden], .copy-message[hidden] { display: none; }
+.copy-message {
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #047857;
+  min-height: 0;
+}
