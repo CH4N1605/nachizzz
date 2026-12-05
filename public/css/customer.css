@@ -1380,3 +1380,12 @@ body {
     background-position: center;
     background-repeat: no-repeat;
 }
+/* Build Your Crunch heading */
+.order-section h2 {
+    color: #ffc107;
+}
+
+/* Choose your favourite flavour and quantity */
+.order-section p {
+    color: #ffffff;
+}
