@@ -12,6 +12,14 @@ const reload = byId('reload-menu');
 const total = byId('order-total');
 const message = byId('order-message');
 const reference = byId('order-reference');
+const confirmation = byId('confirmation-card');
+const summaryNote = byId('summary-note');
+const summaryRows = byId('summary-rows');
+const summaryFlavour = byId('summary-flavour');
+const summaryUnit = byId('summary-unit');
+const summaryQuantity = byId('summary-quantity');
+const summaryTotalRow = byId('summary-total-row');
+const summaryTotal = byId('summary-total');
 const money = new Intl.NumberFormat('ms-MY', {
   style: 'currency', currency: 'MYR',
 });
@@ -21,7 +29,25 @@ let menu = new Map();
 let busy = false;
 let conflicted = false;
 
+function updateSummary() {
+  const item = menu.get(product.value);
+  const count = quantity.valueAsNumber;
+  const valid = item && Number.isInteger(count) && count >= 1 && count <= 10;
+  summaryRows.hidden = !item;
+  summaryTotalRow.hidden = !valid;
+  if (item) {
+    summaryNote.hidden = true;
+    summaryFlavour.textContent = item.flavour;
+    summaryUnit.textContent = money.format(item.price_sen / 100);
+    summaryQuantity.textContent = valid ? String(count) : '—';
+    if (valid) summaryTotal.textContent = money.format(item.price_sen * count / 100);
+  } else {
+    summaryNote.hidden = false;
+  }
+}
+
 function updateForm() {
+  updateSummary();
   const item = menu.get(product.value);
   const count = quantity.valueAsNumber;
   total.textContent = item && Number.isInteger(count) && count >= 1 && count <= 10
@@ -63,6 +89,18 @@ async function loadMenu(notice = '') {
   }
 }
 
+function showReference(text, { previous = false } = {}) {
+  if (!text) {
+    confirmation.hidden = true;
+    reference.textContent = '';
+    return;
+  }
+  confirmation.hidden = false;
+  reference.textContent = (previous
+    ? 'Rujukan pesanan terdahulu: '
+    : 'Rujukan pesanan: ') + text;
+}
+
 async function sendOrder() {
   if (busy || !pending || conflicted) return;
   busy = true;
@@ -86,11 +124,11 @@ async function sendOrder() {
     if (error || typeof data !== 'string' || !uuid.test(data)) {
       throw new Error('Pesanan belum dapat disahkan.');
     }
-    sessionStorage.removeItem(storageKey);
+    try { sessionStorage.removeItem(storageKey); } catch { /* storage baca-saja; pesanan tetap sah */ }
     pending = null;
     form.reset();
     try { localStorage.setItem(refKey, data); } catch { /* storage penuh atau disekat */ }
-    reference.textContent = 'Rujukan pesanan: ' + data;
+    showReference(data);
     await loadMenu('Pesanan telah direkodkan. Simpan rujukan ini.');
   } catch {
     message.textContent =
@@ -119,7 +157,7 @@ form.addEventListener('submit', (event) => {
     };
     sessionStorage.setItem(storageKey, JSON.stringify(attempt));
     pending = attempt;
-    reference.textContent = '';
+    showReference(null);
     void sendOrder();
   } catch {
     message.textContent = 'Gagal menyediakan pesanan. Gunakan pelayar biasa melalui HTTPS.';
@@ -137,7 +175,7 @@ try {
   try {
     const savedReference = localStorage.getItem(refKey);
     if (savedReference && uuid.test(savedReference)) {
-      reference.textContent = 'Rujukan pesanan: ' + savedReference;
+      showReference(savedReference, { previous: true });
     }
   } catch { /* storage tidak tersedia; teruskan tanpa rujukan tersimpan */ }
   const saved = sessionStorage.getItem(storageKey);

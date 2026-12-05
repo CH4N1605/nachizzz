@@ -117,11 +117,23 @@
           <span class="summary-label">YOUR ORDER</span>
           <h3>Order Summary</h3>
           <div class="summary-divider"></div>
-          <p class="summary-note">Choose a flavour from the menu and enter your quantity. Your estimated total will appear here.</p>
-          <div class="summary-row"><span>Maximum quantity</span><strong>10 packs</strong></div>
+          <p class="summary-note" id="summary-note">Choose a flavour from the menu and enter your quantity. Your estimated total will appear here.</p>
+          <div class="summary-rows" id="summary-rows" hidden>
+            <div class="summary-row"><span>Flavour</span><strong id="summary-flavour"></strong></div>
+            <div class="summary-row"><span>Unit price</span><strong id="summary-unit"></strong></div>
+            <div class="summary-row"><span>Quantity</span><strong id="summary-quantity"></strong></div>
+            <div class="summary-row"><span>Cheese sauce</span><strong>Included</strong></div>
+          </div>
           <div class="summary-divider"></div>
+          <div class="total-row" id="summary-total-row" hidden>
+            <span>Estimated total</span>
+            <strong id="summary-total">—</strong>
+          </div>
           <p class="summary-note">Cheese sauce included.</p>
-        </aside>
+          <div class="summary-divider"></div>
+          <p class="summary-note">Maximum quantity: 10 packs.</p>
+          <p class="summary-note">Final price is set by the menu price at submission.</p>
+        </summary>
       </div>
 
       <p id="order-message" class="order-status" role="status" aria-live="polite">Loading menu…</p>

@@ -1279,3 +1279,9 @@ body {
   .flavour-options { grid-template-columns: 1fr; }
   .hero h1 { font-size: clamp(38px, 12vw, 54px); }
 }
+.confirmation-card[hidden] { display: none; }
+/* DYNAMIC ORDER SUMMARY */
+.summary-rows[hidden], .total-row[hidden] { display: none; }
+.summary-rows .summary-row, #summary-total-row { margin: 12px 0; font-size: 14px; }
+#summary-total-row strong { color: var(--primary); font-size: 26px; }
+#summary-note { margin: 0; }
