@@ -30,7 +30,7 @@ const money = new Intl.NumberFormat('ms-MY', {
   style: 'currency', currency: 'MYR',
 });
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-let db, storageKey, refKey, pending;
+let db, storageKey, refKey, reviewKey, pending, storageBlocked = false;
 let menu = new Map();
 let busy = false;
 let conflicted = false;
@@ -59,7 +59,7 @@ function updateForm() {
   total.textContent = item && Number.isInteger(count) && count >= 1 && count <= 10
     ? money.format(item.price_sen * count / 100)
     : '—';
-  fields.disabled = busy || !!pending || !menu.size;
+  fields.disabled = busy || !!pending || !menu.size || storageBlocked;
   submit.disabled = fields.disabled || !item;
   retry.hidden = !pending || conflicted;
   retry.disabled = busy;
@@ -151,6 +151,96 @@ async function copyText(value, label) {
 copyButton.addEventListener('click', () => void copyText(currentReference, 'Rujukan penuh'));
 copyCrunch.addEventListener('click', () => void copyText(currentCrunch, 'Crunch Pass'));
 
+// Bentuk pesanan tertangguh yang selamat dihantar semula: hanya empat
+// medan RPC sahaja, supaya medan luar yang tersimpan tidak bocor ke
+// panggilan database.
+function sanitizeAttempt(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const alias = typeof raw.p_alias === 'string' ? raw.p_alias : '';
+  if (!uuid.test(String(raw.p_product_id ?? ''))) return null;
+  if (!uuid.test(String(raw.p_request_id ?? ''))) return null;
+  if (alias.trim().length < 1 || alias.length > 40) return null;
+  const count = raw.p_quantity;
+  if (!Number.isInteger(count) || count < 1 || count > 10) return null;
+  return {
+    p_product_id: String(raw.p_product_id),
+    p_alias: alias,
+    p_quantity: count,
+    p_request_id: String(raw.p_request_id),
+  };
+}
+
+function readSavedAttempt() {
+  let text = null;
+  let failed = false;
+  try {
+    text = sessionStorage.getItem(storageKey);
+  } catch {
+    // Bacaan gagal (penyimpanan mungkin disekat) tidak bermakna tiada
+    // pesanan tertangguh — pesanan belum disahkan mungkin masih wujud.
+    // Tandakan supaya pengguna dinasihati, bukan dianggap tiada apa-apa.
+    failed = true;
+  }
+  if (text == null) return failed ? { reason: 'read-failed' } : null;
+  try {
+    return { attempt: JSON.parse(text) };
+  } catch {
+    return { reason: 'corrupt' };
+  }
+}
+
+function clearSavedAttempt() {
+  try {
+    sessionStorage.removeItem(storageKey);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Amaran pemulihan yang berterusan: disimpan dalam localStorage supaya
+// kekal merentasi muat semula halaman sehingga pelanggan sendiri mengaku
+// telah menyemak dengan penjual. sessionStorage tidak boleh dipercayai
+// dalam keadaan ini (ia punca masalah), jadi localStorage dipilih.
+function readReviewNeeded() {
+  try {
+    return localStorage.getItem(reviewKey) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeReviewNeeded() {
+  try {
+    localStorage.setItem(reviewKey, '1');
+  } catch { /* sama sekali gagal — masih ada pengesahan dalam sesi ini */ }
+}
+
+function clearReviewNeeded() {
+  try {
+    localStorage.removeItem(reviewKey);
+  } catch { /* abaikan */ }
+}
+
+// Butang pengakuan dibuat secara dinamik kerana hanya customer.js
+// boleh diubah; ia diletakkan selepas mesej status.
+function showReviewRequired(reasonText) {
+  storageBlocked = true;
+  message.textContent = reasonText;
+  updateForm();
+  const acknowledge = document.createElement('button');
+  acknowledge.type = 'button';
+  acknowledge.textContent = 'Saya telah berjumpa penjual';
+  acknowledge.className = 'secondary-button';
+  acknowledge.addEventListener('click', () => {
+    clearReviewNeeded();
+    acknowledge.remove();
+    storageBlocked = false;
+    void loadMenu('Terima kasih. Anda boleh membuat pesanan baharu sekarang.');
+  });
+  message.after(acknowledge);
+}
+
 async function sendOrder() {
   if (busy || !pending || conflicted) return;
   busy = true;
@@ -164,7 +254,7 @@ async function sendOrder() {
       return;
     }
     if (['invalid_order', 'product_unavailable'].includes(error?.message)) {
-      try { sessionStorage.removeItem(storageKey); } catch { /* abaikan */ }
+      clearSavedAttempt();
       pending = null;
       await loadMenu(error.message === 'product_unavailable'
         ? 'Topping itu sudah tidak tersedia.'
@@ -179,7 +269,7 @@ async function sendOrder() {
     // selepasnya hanya pembersihan dan paparan; kegagalan mana-mana
     // tidak boleh menyebabkan pesanan dilaporkan sebagai gagal.
     pending = null;
-    try { sessionStorage.removeItem(storageKey); } catch { /* storage baca-saja; pesanan tetap sah */ }
+    clearSavedAttempt();
     try { form.reset(); } catch { /* borang tidak boleh dikosongkan; abaikan */ }
     try { localStorage.setItem(refKey, data); } catch { /* storage penuh atau disekat */ }
     try { showReference(data); } catch { /* elemen paparan tiada; abaikan */ }
@@ -206,26 +296,43 @@ async function sendOrder() {
 form.addEventListener('input', updateForm);
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  if (busy || pending || !menu.has(product.value)) return;
+  if (busy || pending || storageBlocked || !menu.has(product.value)) return;
   const name = alias.value.trim();
   if (!form.reportValidity() || !name) {
     message.textContent = 'Masukkan nama panggilan yang sah.';
     return;
   }
+  let requestId = '';
   try {
-    const attempt = {
-      p_product_id: product.value,
-      p_alias: name,
-      p_quantity: quantity.valueAsNumber,
-      p_request_id: crypto.randomUUID(),
-    };
-    sessionStorage.setItem(storageKey, JSON.stringify(attempt));
-    pending = attempt;
-    showReference(null);
-    void sendOrder();
+    requestId = crypto.randomUUID();
   } catch {
     message.textContent = 'Gagal menyediakan pesanan. Gunakan pelayar biasa melalui HTTPS.';
+    return;
   }
+  const attempt = {
+    p_product_id: product.value,
+    p_alias: name,
+    p_quantity: quantity.valueAsNumber,
+    p_request_id: requestId,
+  };
+  if (!uuid.test(attempt.p_product_id) || !uuid.test(attempt.p_request_id)) {
+    message.textContent = 'Pesanan tidak lengkap. Muat semula halaman dan cuba lagi.';
+    return;
+  }
+  try {
+    sessionStorage.setItem(storageKey, JSON.stringify(attempt));
+  } catch {
+    // Sandaran tab tidak dapat dibuat (penyimpanan penuh, mod peribadi
+    // atau disekat). Tanpa sandaran, request_id hilang jika halaman
+    // dimuat semula ketika rangkaian terganggu — hantar sekarang akan
+    // berisiko pesanan berganda. Jangan hantar.
+    message.textContent =
+      'Pesanan belum dihantar. Penyimpanan pelayar tidak tersedia sekarang — cuba muat semula halaman, atau gunakan pelayar/tab biasa (bukan mod peribadi) sebelum memesan.';
+    return;
+  }
+  pending = attempt;
+  showReference(null);
+  void sendOrder();
 });
 retry.addEventListener('click', sendOrder);
 reload.addEventListener('click', () => {
@@ -236,41 +343,61 @@ try {
   db = connect();
   storageKey = 'nachizzz.pending.' + db.supabaseUrl;
   refKey = 'nachizzz.reference.' + db.supabaseUrl;
+  reviewKey = 'nachizzz.review.' + db.supabaseUrl;
   try {
     const savedReference = localStorage.getItem(refKey);
     if (savedReference && uuid.test(savedReference)) {
       showReference(savedReference, { previous: true });
     }
   } catch { /* storage tidak tersedia; teruskan tanpa rujukan tersimpan */ }
-  let saved = null;
-  try {
-    saved = sessionStorage.getItem(storageKey);
-  } catch { /* storage tidak boleh dibaca; anggap tiada pesanan tertangguh */ }
-  if (saved) {
-    try {
-      pending = JSON.parse(saved);
-    } catch {
-      pending = null;
-    }
-    // Struktur mesti sah sebelum dipercayai: empat medan RPC dengan
-    // jenis betul dan UUID yang tulen. Nilai rosak dibuang kerana ia
-    // tidak boleh dihantar semula dengan selamat.
-    const valid = pending && typeof pending === 'object'
-      && uuid.test(String(pending.p_product_id ?? ''))
-      && uuid.test(String(pending.p_request_id ?? ''))
-      && typeof pending.p_alias === 'string'
-      && pending.p_alias.trim().length >= 1
-      && Number.isInteger(pending.p_quantity)
-      && pending.p_quantity >= 1 && pending.p_quantity <= 10;
-    if (valid) {
+  const saved = readSavedAttempt();
+  if (saved?.attempt) {
+    const attempt = sanitizeAttempt(saved.attempt);
+    if (attempt) {
+      pending = attempt;
       message.textContent =
         'Sahkan percubaan terdahulu sebelum membuat pesanan baharu.';
       updateForm();
     } else {
+      // Simpanan rosak/tidak sah. Buang data yang tidak boleh dihantar
+      // semula, tetapi tahan pesanan baharu sehingga pelanggan mengaku
+      // telah menyemak dengan penjual — amaran berterusan merentasi
+      // muat semula melalui localStorage.
       pending = null;
-      try { sessionStorage.removeItem(storageKey); } catch { /* abaikan */ }
-      void loadMenu('Pesanan tertangguh sebelum ini tidak sah dan telah dibuang.');
+      writeReviewNeeded();
+      const removed = clearSavedAttempt();
+      const base = removed
+        ? 'Simpanan pesanan terdahulu rosak dan telah dibuang.'
+        : 'Simpanan pesanan terdahulu tidak sah dan tidak boleh dibuang.';
+      const warning = base +
+        ' Kami tidak dapat pastikan sama ada pesanan terdahulu anda telah direkodkan.';
+      showReviewRequired(warning);
+      void loadMenu(warning);
     }
+  } else if (saved?.reason === 'corrupt') {
+    pending = null;
+    writeReviewNeeded();
+    const removed = clearSavedAttempt();
+    const warning = (removed
+      ? 'Simpanan pesanan terdahulu rosak dan telah dibuang.'
+      : 'Simpanan pesanan terdahulu rosak dan tidak boleh dibuang.') +
+      ' Kami tidak dapat pastikan sama ada pesanan terdahulu anda telah direkodkan.';
+    showReviewRequired(warning);
+    void loadMenu(warning);
+  } else if (saved?.reason === 'read-failed') {
+    // Bacaan sessionStorage gagal. Jangan buang apa-apa (bacaan sahaja
+    // gagal) dan tahan pesanan baharu sehingga keadaan selesai.
+    const warning = 'Status pesanan terdahulu tidak dapat disemak sekarang. Kami tidak dapat pastikan sama ada ada pesanan anda belum disahkan.';
+    showReviewRequired(warning);
+    void loadMenu(warning);
+  } else if (readReviewNeeded()) {
+    // Tiada simpanan baharu, tetapi amaran lama belum lagi diakui —
+    // kekalkan sehingga pelanggan mengaku telah berjumpa penjual.
+    // Mesej amaran dihantar sebagai notis loadMenu supaya tidak
+    // ditindih oleh status muatan menu.
+    const warning = 'Kami masih menunggu pengesahan anda: sila semak dengan penjual sama ada pesanan terdahulu anda telah direkodkan sebelum memesan semula.';
+    showReviewRequired(warning);
+    void loadMenu(warning);
   } else {
     void loadMenu();
   }
