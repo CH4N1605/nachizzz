@@ -13,7 +13,7 @@ const approvedPreviewHosts = [];
 
 const staging = {
   url: 'https://ciihubvebzzgvjrwcevs.supabase.co',
-  key: 'GANTI_STAGING_PUBLISHABLE_KEY',
+  key: 'sb_publishable_Z8kVPBsi8bWvC2L873SGnw_VgemVyoI',
 };
 const production = {
   url: 'GANTI_URL_PRODUKSI',
