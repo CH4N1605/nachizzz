@@ -173,20 +173,32 @@ export async function handler(request, deps = {}) {
     return json(405, { error: 'invalid_order' });
   }
 
-  // Saiz badan sebelum baca penuh.
+  // Saiz badan dalam BAIT sebelum penukaran kepada teks: Content-Length
+  // (jika ada) diperiksa dahulu sebagai penapis awal.
   const contentLength = Number(request.headers.get('content-length') ?? '0');
   if (contentLength > MAX_BODY_BYTES) {
     return json(413, { error: 'invalid_order' });
   }
 
-  let raw;
+  // Baca badan sebagai BAIT (bukan teks) dan periksa panjang bait sebelum
+  // decoding — badan melebihi had tidak pernah ditukar kepada rentetan.
+  // Ini menangkap badan multibyte dan BOM UTF-8 yang mengira aksara lebih
+  // sedikit daripada bait.
+  let bodyBytes;
   try {
-    raw = await request.text();
+    bodyBytes = new Uint8Array(await request.arrayBuffer());
   } catch {
     return json(400, { error: 'invalid_order' });
   }
-  if (raw.length > MAX_BODY_BYTES) {
+  if (bodyBytes.byteLength > MAX_BODY_BYTES) {
     return json(413, { error: 'invalid_order' });
+  }
+
+  let raw;
+  try {
+    raw = new TextDecoder().decode(bodyBytes);
+  } catch {
+    return json(400, { error: 'invalid_order' });
   }
 
   let body;
@@ -247,4 +259,12 @@ function readEnvFrom(source) {
   if (normalized !== `https://${APPROVED_V2_SUPABASE_HOST}`) return null;
   if (!key || typeof key !== 'string' || key.length < 40 || key.includes('publishable')) return null;
   return { url: normalized, key };
+}
+
+// Eksport default Netlify Functions v2: pembungkus nipis yang memanggil
+// handler dinamakan dengan permintaan sahaja (env dibaca daripada
+// process.env di dalam handler). Kekalkan handler dinamakan untuk ujian
+// tempatan ber-mock.
+export default async function placeOrder(request) {
+  return handler(request);
 }

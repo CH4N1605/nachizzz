@@ -315,6 +315,12 @@ begin
   where request_id = p_request_id;
 
   if found then
+    -- Persetujuan mesti disahkan SECARA EKSPLISIT pada setiap panggilan,
+    -- termasuk retry: tanpa p_agreed IS TRUE di sini, retry boleh
+    -- pulangkan rujukan lama tanpa pengesahan persetujuan semasa.
+    if p_agreed is not true then
+      raise exception 'agreement_required';
+    end if;
     -- Baris warisan (telefon NULL, fulfilment NULL, tanpa persetujuan)
     -- tidak boleh sepadan dengan input V2: retry lama melalui V2 diolah
     -- sebagai request_conflict, bukan pesanan baharu tanpa kawalan.
