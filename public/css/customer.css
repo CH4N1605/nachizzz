@@ -1305,3 +1305,14 @@ body {
   color: #047857;
   min-height: 0;
 }
+/* CRUNCH PASS */
+.crunch-pass {
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  font-family: 'Courier New', monospace;
+  color: var(--dark);
+}
+.crunch-pass[hidden] { display: none; }
+.copy-button + .copy-button { margin-left: 10px; }
