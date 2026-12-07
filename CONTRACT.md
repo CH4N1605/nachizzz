@@ -43,6 +43,8 @@
 
 ## ID penjual
 
+ID di bawah sepadan dengan seller.html terakhir (commit 20e008d, Pah). js/seller.js mengisi semuanya daripada RPC; elemen yang tiada diabaikan secara senyap.
+
 | ID | Jenis / tugas |
 | --- | --- |
 | login-form, login-button | Form dan butang log masuk. |
@@ -52,10 +54,17 @@
 | orders-body | Tbody kosong sehingga akses disahkan. |
 | refresh-orders, sign-out | Muat semula dan log keluar. |
 | prev-page, next-page, page-label | Kawalan halaman, 20 pesanan setiap halaman. |
-| order-search, status-filter, search-clear | Carian, penapis status dan kosongkan penapis. |
-| weekly-overview, week-label, weekly-metrics | Weekly Overview berdasarkan data sebenar. |
+| order-search, status-filter, search-clear | Carian (debounce 400 ms), penapis status (nilai "all" dihantar sebagai null) dan kosongkan penapis. |
+| weekly-overview, week-label | Bahagian dan rentang minggu Weekly Overview. |
+| week-this, week-last | Pilihan minggu; week-last menghantar p_week_start Isnin minggu lepas. |
+| overview-message | Mesej ralat Weekly Overview (minggu kosong tidak dianggap ralat). |
+| stat-total-orders, stat-completed-orders, stat-completed-packs, stat-completed-value, stat-cancelled-orders | Nilai Weekly Overview. |
+| detail-customer-alias, detail-contact-phone, detail-crunch-pass, detail-reference, detail-flavour, detail-quantity, detail-fulfilment, detail-delivery-location, detail-subtotal, detail-delivery-fee, detail-total-payment, detail-order-status, detail-order-datetime | Order Details daripada seller_order_search. |
+| order-details-note, order-details-proposal | Nota cadangan; nota disembunyikan selepas butiran diisi. |
+| wa-customer, call-customer | WhatsApp / telefon diaktifkan hanya dengan telefon yang ada. |
+| nav-orders, nav-overview, nav-sales, nav-stock | Navigasi; modul sales/stock di luar skop V2 dan kekal tersembunyi. |
 
-Penjual memaparkan total_sen daripada pangkalan data, dibahagi 100 dalam MYR. Papar masa dalam Asia/Kuala_Lumpur. Papar maklumat yang diisi pelanggan menggunakan textContent. Selepas kemas kini status atau ralat, baca semula pesanan sebelum tindakan seterusnya.
+Penjual memaparkan subtotal_sen, delivery_fee_sen dan total_sen daripada pangkalan data, dibahagi 100 dalam MYR. Crunch Pass ialah "NZ-" + 8 hex pertama order_reference. Papar masa dalam Asia/Kuala_Lumpur. Semua maklumat pelanggan dipaparkan menggunakan textContent. Selepas kemas kini status atau ralat, baca semula pesanan sebelum tindakan seterusnya. Tiada data peribadi ditulis ke log pelayar.
 
 ## Jadual dan akses
 
@@ -78,7 +87,7 @@ Penjual memaparkan total_sen daripada pangkalan data, dibahagi 100 dalam MYR. Pa
 - Crunch Pass ialah kod paparan dan boleh bertembung. Gunakan UUID penuh sebagai rujukan utama.
 - Endpoint Netlify menetapkan had cadangan staging 10 permintaan setiap 60 saat mengikut IP dan domain. RPC menghadkan dua pesanan berjaya bagi setiap telefon dalam tetingkap 10 minit. Penguatkuasaan Netlify masih perlu diuji pada staging dengan data rekaan.
 - set_order_status(p_order_id uuid, p_expected text, p_next text) memulangkan text. Akses terhad kepada penjual diluluskan. Status yang sudah berubah menghasilkan stale_status. Aliran pending → preparing → ready → completed. Batal dibenarkan dari pending, preparing dan ready. Completed dan cancelled muktamad.
-- seller_order_search(p_query text default null, p_status text default null, p_page integer default 0) terhad kepada penjual diluluskan. Ia menyokong nama, telefon, UUID penuh dan Crunch Pass. Tapis dahulu, susun created_at desc, id asc dan pulangkan 20 baris setiap halaman. Hasil mengandungi id uuid, order_reference uuid, customer_alias text, contact_phone text, fulfilment text, delivery_location text, quantity integer, total_sen integer, status text, created_at timestamptz dan flavour text. Jika Crunch Pass bertembung, padanan muncul melalui halaman biasa.
+- seller_order_search(p_query text default null, p_status text default null, p_page integer default 0) terhad kepada penjual diluluskan. Ia menyokong nama, telefon, UUID penuh dan Crunch Pass. Tapis dahulu, susun created_at desc, id asc dan pulangkan 20 baris setiap halaman. Hasil mengandungi id uuid, order_reference uuid, customer_alias text, contact_phone text, fulfilment text, delivery_location text, quantity integer, subtotal_sen integer, delivery_fee_sen integer, total_sen integer, status text, created_at timestamptz dan flavour text. Harga, caj dan jumlah dalam hasil datang sepenuhnya daripada lajur terjana pangkalan data; js/seller.js tidak membina semula sejarah harga secara tempatan. Jika Crunch Pass bertembung, padanan muncul melalui halaman biasa.
 - weekly_overview(p_week_start date default null) terhad kepada penjual diluluskan. Ia memulangkan week_start dan week_end (date), total_orders_placed, completed_orders, completed_packs, completed_value_sen dan cancelled_orders (bigint). Isnin 00:00 inklusif hingga Isnin berikutnya 00:00 eksklusif dalam Asia/Kuala_Lumpur, berdasarkan created_at. Metrik siap menggunakan status semasa. completed_value_sen menjumlahkan total_sen akhir termasuk caj penghantaran. Ia mengukur nilai pesanan siap. Minggu kosong yang berjaya memulangkan sifar. Paparkan ralat bagi pertanyaan yang gagal.
 
 ## Data peribadi dan penyimpanan manual

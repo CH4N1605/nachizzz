@@ -1,12 +1,12 @@
 import { connect } from './supabase.js';
 
-// V2: log masuk, jadual pesanan dengan carian/penapis (seller_order_search),
-// Weekly Overview (weekly_overview) dan Order Details dengan subtotal, caj
-// penghantaran dan jumlah akhir — semuanya data sebenar daripada database.
-// Elemen V2 (order-search, status-filter, search-clear, weekly-overview,
-// week-label, weekly-metrics, order-details) mungkin belum wujud dalam HTML
-// sehingga UI Pah siap: setiap elemen disemak dahulu dan ciri tersebut
-// tersembunyi secara senyap tanpa memecahkan dashboard asas.
+// NACHIZZZ Seller Logic V2 — sambungan penuh kepada seller.html Pah:
+// carian (order-search), penapis status (status-filter), clear (search-clear),
+// pagination, Weekly Overview (stat-*, week-switch) dan Order Details
+// (detail-*) — semuanya data sebenar daripada RPC. Modul di luar skop
+// (stock, sales basket, helper) kekal hidden dan tidak disentuh.
+// Semua data pelanggan dipaparkan melalui textContent sahaja; tiada
+// data peribadi ditulis ke log.
 
 const byId = (id) => document.getElementById(id);
 const login = byId('login-form');
@@ -26,13 +26,40 @@ const filter = byId('status-filter');
 const clear = byId('search-clear');
 const overview = byId('weekly-overview');
 const weekLabel = byId('week-label');
-const metrics = byId('weekly-metrics');
-const details = byId('order-details');
+const weekThis = byId('week-this');
+const weekLast = byId('week-last');
+const overviewMessage = byId('overview-message');
+const stats = {
+  totalOrders: byId('stat-total-orders'),
+  completedOrders: byId('stat-completed-orders'),
+  completedPacks: byId('stat-completed-packs'),
+  completedValue: byId('stat-completed-value'),
+  cancelledOrders: byId('stat-cancelled-orders'),
+};
+const details = {
+  alias: byId('detail-customer-alias'),
+  phone: byId('detail-contact-phone'),
+  crunch: byId('detail-crunch-pass'),
+  reference: byId('detail-reference'),
+  flavour: byId('detail-flavour'),
+  quantity: byId('detail-quantity'),
+  fulfilment: byId('detail-fulfilment'),
+  location: byId('detail-delivery-location'),
+  subtotal: byId('detail-subtotal'),
+  fee: byId('detail-delivery-fee'),
+  total: byId('detail-total-payment'),
+  status: byId('detail-order-status'),
+  datetime: byId('detail-order-datetime'),
+};
+const detailNote = byId('order-details-note');
+const waCustomer = byId('wa-customer');
+const callCustomer = byId('call-customer');
+
 const pageSize = 20;
 const labels = {
   pending: 'Pending', preparing: 'Preparing', ready: 'Ready',
   completed: 'Completed', cancelled: 'Cancelled',
-  pickup: 'Pickup FST', delivery: 'Delivery Nilai',
+  pickup: 'Pickup (FST, USIM)', delivery: 'Delivery/COD (Nilai)',
 };
 const transitions = {
   pending: ['preparing', 'cancelled'],
@@ -51,12 +78,14 @@ let generation = 0;
 let currentPage = 0;
 let busy = false;
 let searchTimer = 0;
+let selectedRow = null;
 
 function showLogin(text, enable = true) {
   generation += 1;
   sellerId = null;
   busy = false;
   currentPage = 0;
+  selectedRow = null;
   body.replaceChildren();
   panel.hidden = true;
   login.hidden = false;
@@ -91,101 +120,97 @@ function crunchPass(reference) {
   return 'NZ-' + String(reference).slice(0, 8).toUpperCase();
 }
 
+// Isnin minggu semasa/lepas dalam Asia/Kuala_Lumpur untuk p_week_start.
+function mondayMYT(weeksBack = 0) {
+  const now = new Date();
+  const myt = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kuala_Lumpur' }));
+  const day = (myt.getDay() + 6) % 7; // Isnin = 0
+  const monday = new Date(myt);
+  monday.setDate(myt.getDate() - day - weeksBack * 7);
+  return monday.toISOString().slice(0, 10);
+}
+
+function formatWeekRange(w) {
+  const start = new Date(w.week_start);
+  const end = new Date(w.week_end);
+  end.setDate(end.getDate() - 1); // week_end eksklusif.
+  const fmt = (d) => d.toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' });
+  return `${fmt(start)} – ${fmt(end)} · Asia/Kuala_Lumpur`;
+}
+
 function renderWeekly(w) {
   if (!overview || !w) return;
   overview.hidden = false;
-  if (weekLabel) {
-    const start = new Date(w.week_start);
-    const end = new Date(w.week_end);
-    const startText = start.toLocaleDateString('ms-MY', { day: 'numeric', month: 'short' });
-    // week_end eksklusif: paparkan hari sebelumnya sebagai hujung minggu.
-    end.setDate(end.getDate() - 1);
-    const endText = end.toLocaleDateString('ms-MY', { day: 'numeric', month: 'short' });
-    weekLabel.textContent = `${startText} – ${endText}`;
-  }
-  if (metrics) {
-    metrics.replaceChildren();
-    const rows = [
-      ['Pesanan selesai', String(w.completed_orders ?? 0)],
-      ['Pek terjual', String(w.completed_packs ?? 0)],
-      ['Nilai selesai', sen(w.completed_value_sen)],
-      ['Dibatalkan', String(w.cancelled_orders ?? 0)],
-      ['Semua pesanan', String(w.total_orders_placed ?? 0)],
-    ];
-    for (const [name, value] of rows) {
-      const row = document.createElement('div');
-      row.className = 'metric';
-      const dt = document.createElement('span');
-      dt.className = 'metric-name';
-      dt.textContent = name;
-      const dd = document.createElement('strong');
-      dd.className = 'metric-value';
-      dd.textContent = value;
-      row.append(dt, dd);
-      metrics.append(row);
-    }
-  }
+  if (weekLabel) weekLabel.textContent = formatWeekRange(w);
+  if (stats.totalOrders) stats.totalOrders.textContent = String(w.total_orders_placed ?? 0);
+  if (stats.completedOrders) stats.completedOrders.textContent = String(w.completed_orders ?? 0);
+  if (stats.completedPacks) stats.completedPacks.textContent = String(w.completed_packs ?? 0);
+  if (stats.completedValue) stats.completedValue.textContent = sen(w.completed_value_sen);
+  if (stats.cancelledOrders) stats.cancelledOrders.textContent = String(w.cancelled_orders ?? 0);
 }
 
-async function loadWeekly() {
+async function loadWeekly(weeksBack = 0) {
   if (!overview) return;
+  if (weekThis) weekThis.disabled = true;
+  if (weekLast) weekLast.disabled = true;
   try {
-    const { data, error, status } = await db.rpc('weekly_overview', {});
+    const { data, error, status } = await db.rpc('weekly_overview', {
+      p_week_start: weeksBack ? mondayMYT(weeksBack) : null,
+    });
     if (error) throw { ...error, status };
-    if (Array.isArray(data) && data.length) renderWeekly(data[0]);
+    if (Array.isArray(data) && data.length) {
+      renderWeekly(data[0]);
+      if (overviewMessage) overviewMessage.textContent = '';
+    }
   } catch {
-    // Weekly Overview gagal tidak memecahkan jadual; papar kosong sahaja.
-    if (weekLabel) weekLabel.textContent = 'Minggu semasa';
+    // Minggu kosong dan ralat dibezakan: sifar dipaparkan hanya selepas
+    // kejayaan; ralat mengekalkan nilai lama dan mesej.
+    if (overviewMessage) overviewMessage.textContent = 'Weekly Overview gagal dimuatkan. Tekan semula.';
+  } finally {
+    if (weekThis) { weekThis.disabled = false; weekThis.setAttribute('aria-pressed', weeksBack === 0 ? 'true' : 'false'); }
+    if (weekLast) { weekLast.disabled = false; weekLast.setAttribute('aria-pressed', weeksBack === 1 ? 'true' : 'false'); }
   }
 }
 
-function orderDetailsHtml(row) {
-  return [
-    ['Rujukan penuh', String(row.order_reference ?? '—')],
-    ['Crunch Pass', crunchPass(row.order_reference)],
-    ['Alias', String(row.customer_alias ?? '—')],
-    ['Telefon', row.contact_phone ?? '—'],
-    ['Kaedah', labels[row.fulfilment] ?? row.fulfilment ?? '—'],
-    ['Lokasi', row.delivery_location ?? '—'],
-    ['Topping', row.flavour ?? '—'],
-    ['Pek', String(row.quantity ?? '—')],
-    ['Subtotal', sen(row.subtotal_sen)],
-    ['Caj penghantaran', sen(row.delivery_fee_sen)],
-    ['Jumlah akhir', sen(row.total_sen)],
-    ['Status', labels[row.status] ?? row.status ?? '—'],
-    ['Masa dibuat', row.created_at ? date.format(new Date(row.created_at)) : '—'],
+function fillDetails(row) {
+  if (detailNote) detailNote.hidden = true;
+  const pairs = [
+    [details.alias, row.customer_alias ?? '—'],
+    [details.phone, row.contact_phone ?? '—'],
+    [details.crunch, crunchPass(row.order_reference)],
+    [details.reference, String(row.order_reference ?? '—')],
+    [details.flavour, row.flavour ?? '—'],
+    [details.quantity, String(row.quantity ?? '—')],
+    [details.fulfilment, labels[row.fulfilment] ?? row.fulfilment ?? '—'],
+    [details.location, row.delivery_location ?? '—'],
+    [details.subtotal, sen(row.subtotal_sen)],
+    [details.fee, sen(row.delivery_fee_sen)],
+    [details.total, sen(row.total_sen)],
+    [details.status, labels[row.status] ?? row.status ?? '—'],
+    [details.datetime, row.created_at ? date.format(new Date(row.created_at)) : '—'],
   ];
+  for (const [el, value] of pairs) {
+    if (el) el.textContent = value; // textContent sahaja: data pelanggan selamat.
+  }
+  // Butang hubungan diaktifkan hanya dengan telefon yang ada; nombor
+  // tidak dicetak ke log — hanya digunakan untuk href/tel.
+  if (waCustomer) {
+    waCustomer.disabled = !row.contact_phone;
+    waCustomer.onclick = () => {
+      if (row.contact_phone) window.open(`https://wa.me/${row.contact_phone.replace('+', '')}`, '_blank', 'noopener');
+    };
+  }
+  if (callCustomer) {
+    callCustomer.disabled = !row.contact_phone;
+    callCustomer.onclick = () => {
+      if (row.contact_phone) window.location.href = `tel:${row.contact_phone}`;
+    };
+  }
 }
 
 function showDetails(row) {
-  // Order Details: modal ringkas dibina secara dinamik jika Pah belum
-  // menyediakan elemen #order-details; guna textContent sahaja supaya
-  // data pelanggan tidak pernah dihuraikan sebagai HTML.
-  let box = details;
-  if (!box) {
-    box = document.createElement('dialog');
-    box.id = 'order-details';
-    document.body.append(box);
-  }
-  box.replaceChildren();
-  const list = document.createElement('dl');
-  for (const [name, value] of orderDetailsHtml(row)) {
-    const dt = document.createElement('dt');
-    dt.textContent = name;
-    const dd = document.createElement('dd');
-    dd.textContent = value;
-    list.append(dt, dd);
-  }
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.textContent = 'Tutup';
-  close.addEventListener('click', () => {
-    if (box.close) box.close();
-    box.hidden = true;
-  });
-  box.append(list, close);
-  if (box.showModal) box.showModal();
-  else box.hidden = false;
+  selectedRow = row;
+  fillDetails(row);
 }
 
 function actionButtons(row, cell) {
@@ -214,7 +239,7 @@ function renderRows(rows) {
     const tr = body.insertRow();
     const values = [
       row.order_reference, date.format(new Date(row.created_at)),
-      row.customer_alias, row.products?.flavour ?? row.flavour ?? '—',
+      row.customer_alias, row.flavour ?? '—',
       row.quantity, sen(row.total_sen),
     ];
     for (const value of values) tr.insertCell().textContent = value;
@@ -248,12 +273,12 @@ async function loadOrders(page, notice = '') {
       return;
     }
 
-    // V2: carian dan penapis dihantar kepada RPC; keputusan (termasuk
-    // subtotal, caj dan jumlah akhir) datang sepenuhnya daripada database.
+    // V2: carian dan penapis dihantar kepada RPC; subtotal, caj dan jumlah
+    // akhir datang sepenuhnya daripada database (tiada harga hardcode).
     const params = {
       p_page: page,
       p_query: search ? search.value.trim() : '',
-      p_status: filter && filter.value ? filter.value : null,
+      p_status: filter && filter.value && filter.value !== 'all' ? filter.value : null,
     };
     const { data, error, status } = await db.rpc('seller_order_search', params);
     if (version !== generation) return;
@@ -306,7 +331,7 @@ async function changeStatus(row, target) {
   }
   if (version === generation) {
     await loadOrders(currentPage, notice);
-    await loadWeekly();
+    await loadWeekly(weekLast && weekLast.getAttribute('aria-pressed') === 'true' ? 1 : 0);
   }
 }
 
@@ -335,7 +360,7 @@ login.addEventListener('submit', async (event) => {
     login.hidden = true;
     panel.hidden = false;
     await loadOrders(0);
-    await loadWeekly();
+    await loadWeekly(0);
   } catch {
     if (version === generation) await endSession('Akses gagal disahkan. Cuba lagi.');
   } finally {
@@ -344,7 +369,8 @@ login.addEventListener('submit', async (event) => {
 });
 
 refresh.addEventListener('click', () => {
-  void loadOrders(0).then(loadWeekly);
+  void loadOrders(0).then(() => loadWeekly(
+    weekLast && weekLast.getAttribute('aria-pressed') === 'true' ? 1 : 0));
 });
 previous.addEventListener('click', () => void loadOrders(currentPage - 1));
 next.addEventListener('click', () => void loadOrders(currentPage + 1));
@@ -363,10 +389,13 @@ if (filter) {
 if (clear) {
   clear.addEventListener('click', () => {
     if (search) search.value = '';
-    if (filter) filter.value = '';
+    if (filter) filter.value = 'all';
     void loadOrders(0);
   });
 }
+// Pilihan minggu: This Week / Last Week melalui p_week_start eksplisit.
+if (weekThis) weekThis.addEventListener('click', () => void loadWeekly(0));
+if (weekLast) weekLast.addEventListener('click', () => void loadWeekly(1));
 
 try {
   db = connect({ seller: true });
