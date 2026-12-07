@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="css/common.css">
   <link rel="stylesheet" href="css/customer.css">
   <!-- Supabase JS v2 mesti dimuatkan sebelum customer.js module. -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0" integrity="sha384-sswy/fskVqlKgAPomlHiO13oYoOHIdx4y/lsMDp/rQ3loCXIcRpV4U4rp2TVCqKj" crossorigin="anonymous"></script>
   <script type="module" src="js/customer.js"></script>
 </head>
 <body>
@@ -101,6 +101,54 @@
               <input type="number" id="quantity" name="quantity" min="1" max="10" step="1" value="1" required>
             </div>
 
+            <div class="form-group">
+              <label for="contact-phone">04. Phone Number</label>
+              <input type="tel" id="contact-phone" name="contact_phone"
+                placeholder="cth. 012-3456789 atau +60123456789"
+                inputmode="tel" autocomplete="tel" required>
+              <small>Nombor telefon bimbit Malaysia.</small>
+            </div>
+
+            <div class="form-group">
+              <span class="form-group-label" id="fulfilment-label">05. Order Method</span>
+              <div class="fulfilment-options" role="radiogroup"
+                   aria-labelledby="fulfilment-label" id="fulfilment-method">
+                <label class="fulfilment-option">
+                  <input type="radio" id="fulfilment-pickup" name="fulfilment"
+                         value="pickup" checked>
+                  <span class="fulfilment-name">Self Pickup</span>
+                  <span class="fulfilment-detail">Fakulti Sains dan Teknologi
+                    (FST), USIM. Fee RM0.</span>
+                </label>
+                <label class="fulfilment-option">
+                  <input type="radio" id="fulfilment-delivery" name="fulfilment"
+                         value="delivery">
+                  <span class="fulfilment-name">RM1 Delivery</span>
+                  <span class="fulfilment-detail">Kawasan Nilai sahaja. Fee RM1
+                    sepesanan. Bayar semasa pesanan diterima (COD).</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group delivery-only" id="delivery-field" hidden>
+              <label for="delivery-location">06. Delivery Location</label>
+              <input type="text" id="delivery-location" name="delivery_location"
+                placeholder="cth. Nila, Taman Semarak, Nilai 3…"
+                minlength="1" maxlength="200" autocomplete="off">
+              <small>Kawasan Nilai sahaja. 1–200 aksara.</small>
+            </div>
+
+            <div class="form-group">
+              <label class="agreement-label" for="data-agreement">
+                <input type="checkbox" id="data-agreement" name="data_agreement" required>
+                <span>I agree that my name, contact number and delivery location
+                  (if applicable) will be collected and used by NACHIZZZ for order
+                  processing, customer communication and order fulfilment. My
+                  personal information will only be accessible to authorized
+                  personnel and retained only for as long as necessary.</span>
+              </label>
+            </div>
+
             <div class="form-group order-total-row">
               <span>Estimated total</span>
               <strong id="order-total" aria-live="polite">—</strong>
@@ -122,6 +170,8 @@
             <div class="summary-row"><span>Flavour</span><strong id="summary-flavour"></strong></div>
             <div class="summary-row"><span>Unit price</span><strong id="summary-unit"></strong></div>
             <div class="summary-row"><span>Quantity</span><strong id="summary-quantity"></strong></div>
+            <div class="summary-row"><span>Subtotal</span><strong id="summary-subtotal">—</strong></div>
+            <div class="summary-row"><span>Delivery Fee</span><strong id="summary-delivery-fee">—</strong></div>
             <div class="summary-row"><span>Cheese sauce</span><strong>Included</strong></div>
           </div>
           <div class="summary-divider"></div>
