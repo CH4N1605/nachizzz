@@ -132,7 +132,9 @@ function validate(body) {
   if (typeof p_contact_phone !== 'string' || !PHONE_RE.test(p_contact_phone)) return 'invalid_order';
   if (!ALLOWED_FULFILMENT.includes(p_fulfilment)) return 'invalid_order';
   if (p_delivery_location !== null && typeof p_delivery_location !== 'string') return 'invalid_order';
-  if (p_fulfilment === 'pickup' && p_delivery_location !== null) return 'location_not_needed';
+  // Rentetan kosong dikira sama seperti null (selari RPC) supaya retry
+  // sah yang menghantar '' tidak ditolak sebelum padanan idempotensi.
+  if (p_fulfilment === 'pickup' && p_delivery_location != null && p_delivery_location.trim() !== '') return 'location_not_needed';
   if (p_fulfilment === 'delivery') {
     const location = p_delivery_location?.trim();
     if (!location) return 'delivery_required';
