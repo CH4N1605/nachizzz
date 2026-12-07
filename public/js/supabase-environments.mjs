@@ -5,7 +5,7 @@ const approvedPreviewHosts = [];
 const stagingProjectRef = 'ciihubvebzzgvjrwcevs';
 const legacyMvpProjectRef = 'hiyuionstbqomocdjqdb';
 // Isi ref projek produksi yang telah disahkan. Nilai kosong menutup produksi.
-const productionProjectRef = '';
+const productionProjectRef = 'vqwvjvcuooegttfwzjwn';
 
 export function isLoopback(hostname) {
   return hostname === 'localhost' || hostname === '127.0.0.1';

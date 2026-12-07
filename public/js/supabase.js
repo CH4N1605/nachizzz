@@ -3,7 +3,7 @@ import { approvedSupabaseUrl, resolveEnvironment } from './supabase-environments
 const publishableKeys = {
   staging: 'sb_publishable_Z8kVPBsi8bWvC2L873SGnw_VgemVyoI',
   // Isi publishable key daripada projek produksi yang diluluskan.
-  production: '',
+  production: 'sb_publishable_L_H0A1SlcP0zAQHZm26kTA_UmBnBdJC',
 };
 
 export function connect({ seller = false } = {}) {
