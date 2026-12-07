@@ -182,7 +182,12 @@
   padding: 0;
   overflow: visible;
   min-height: 100vh;
-  background: var(--panel);
+  /* Latar dashboard: foto nachos (hanya kawusan kandungan; sidebar
+     kekal krim dan kad/jadual kekal putih atasnya) */
+  background:
+    linear-gradient(rgba(255, 250, 235, .82), rgba(255, 250, 235, .82)),
+    url("../assets/seller-dash-bg.jpg") center center / cover no-repeat,
+    var(--panel-2);
 
   margin-bottom: 3rem;
 }
@@ -570,5 +575,594 @@ tbody tr {
 
   .seller-login-wordmark span:hover {
     transform: translateY(-6px);
+  }
+}
+
+/* ============================================================
+   DASHBOARD PENJUAL (selepas log masuk)
+   Semua peraturan di bawah hanya aktif apabila #seller-panel
+   kelihatan, jadi skrin log masuk tidak terjejas.
+   ============================================================ */
+
+/* Header atas dashboard: perang gelap + teks krim */
+
+.seller-page:has(#seller-panel:not([hidden])) .site-header {
+  background: var(--dark-brown);
+  color: #fff4d6;
+  border-bottom: 3px solid var(--gold);
+  padding: .9rem 0;
+}
+
+.seller-page:has(#seller-panel:not([hidden])) .site-header .wrap {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+
+/* Tajuk dashboard menggantikan "Welcome back!" selepas log masuk */
+
+.seller-page:has(#seller-panel:not([hidden])) h1 {
+  font-size: 0;
+  margin: 1.75rem 0 .75rem;
+  transform: none;
+  text-shadow: none;
+}
+
+.seller-page:has(#seller-panel:not([hidden])) h1::after {
+  content: "Dashboard Penjual";
+  display: inline-block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--dark-brown);
+}
+
+/* Notis staging / mesej status pada dashboard: kad krim dengan garis emas */
+
+.seller-page:has(#seller-panel:not([hidden])) #seller-message {
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-left: .35rem solid var(--gold);
+  border-radius: .6rem;
+  padding: .6rem .9rem;
+  margin: 0 0 1.25rem;
+  max-width: 46rem;
+}
+
+/* Butang sidebar: Muat semula dan Log keluar */
+
+.side button {
+  min-height: 44px;
+  padding: .55rem .9rem;
+  border-radius: .6rem;
+  font-weight: 700;
+  transition:
+    background-color .2s ease,
+    transform .2s ease,
+    box-shadow .2s ease;
+}
+
+.side button:not(:disabled):hover {
+  background: #fff1c2;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(56, 37, 24, .12);
+}
+
+.side button:not(:disabled):active {
+  transform: translateY(0) scale(.98);
+}
+
+.side #sign-out {
+  background: var(--dark-brown);
+  color: #fff4d6;
+  border-color: var(--dark-brown);
+}
+
+.side #sign-out:not(:disabled):hover {
+  background: #4d3423;
+  box-shadow: 0 6px 14px rgba(56, 37, 24, .25);
+}
+
+.side button:disabled {
+  opacity: .6;
+}
+
+/* Butang tindakan baris (Preparing, Ready, Completed, Batal) */
+
+.row-actions button {
+  min-height: 38px;
+  padding: .35rem .85rem;
+  border-radius: .55rem;
+  font-weight: 700;
+  font-size: .88rem;
+  background: var(--gold);
+  border-color: var(--gold-dark);
+  color: var(--dark-brown);
+  transition:
+    background-color .2s ease,
+    transform .2s ease,
+    box-shadow .2s ease;
+}
+
+.row-actions button:not(:disabled):hover {
+  background: #ffc94d;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(56, 37, 24, .16);
+}
+
+.row-actions button:not(:disabled):active {
+  transform: translateY(0) scale(.98);
+}
+
+.row-actions button[aria-label^="Batal"] {
+  background: #ffffff;
+  color: #8a3b1f;
+  border-color: #b0552f;
+}
+
+.row-actions button[aria-label^="Batal"]:not(:disabled):hover {
+  background: #f9e6dc;
+  box-shadow: 0 5px 12px rgba(138, 59, 31, .18);
+}
+
+.row-actions button:disabled {
+  opacity: .55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side button,
+  .row-actions button {
+    transition: none;
+  }
+
+  .side button:not(:disabled):hover,
+  .row-actions button:not(:disabled):hover {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+/* Jadual: keterbacaan dan penjajaran lajur nombor */
+
+.seller-page th {
+  font-size: .92rem;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+
+.seller-page td:nth-child(5),
+.seller-page td:nth-child(6) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.seller-page th:nth-child(5),
+.seller-page th:nth-child(6) {
+  text-align: right;
+}
+
+.seller-page td:nth-child(7) {
+  white-space: nowrap;
+}
+
+/* Pagination: butang Sebelum / Seterusnya dan label halaman */
+
+.pages button {
+  min-height: 40px;
+  padding: .4rem 1rem;
+  border-radius: .6rem;
+  font-weight: 700;
+  transition:
+    background-color .2s ease,
+    transform .2s ease,
+    box-shadow .2s ease;
+}
+
+.pages button:not(:disabled):hover {
+  background: #ffc94d;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(56, 37, 24, .14);
+}
+
+.pages button:not(:disabled):active {
+  transform: translateY(0) scale(.98);
+}
+
+.pages #page-label {
+  padding: 0 .5rem;
+  font-weight: 700;
+  color: var(--muted);
+  align-self: center;
+}
+
+/* Responsif dashboard: tablet dan telefon */
+
+@media (max-width: 56rem) {
+  .seller-page:has(#seller-panel:not([hidden])) h1 {
+    margin: 1.25rem 0 .6rem;
+  }
+
+  .content {
+    min-height: auto;
+    padding-bottom: 2.5rem;
+  }
+
+  .dash {
+    min-height: auto;
+  }
+}
+
+@media (max-width: 40rem) {
+  .seller-page:has(#seller-panel:not([hidden])) .site-header .wrap {
+    justify-content: center;
+  }
+
+  .seller-page:has(#seller-panel:not([hidden])) h1::after {
+    font-size: clamp(1.35rem, 6vw, 1.6rem);
+  }
+
+  .side button {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+
+  .pages {
+    justify-content: center;
+  }
+}
+
+/* Kad asas (fallback: common.css versi baharu Arfa tiada .card) */
+
+.seller-page .card {
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--panel);
+}
+
+/* ============================================================
+   V2: WEEKLY OVERVIEW, CARIAN/PENAPIS, ORDER DETAILS (cadangan)
+   Angka diisi oleh seller.js (Wan) selepas Contract V2.
+   "—" ialah penukar tempat jujur; tiada statistik rekaan.
+   ============================================================ */
+
+.muted {
+  color: var(--muted);
+  font-size: .92rem;
+}
+
+.pending-note {
+  background: #fdf3dc;
+  border: 1px dashed var(--gold-dark);
+  border-radius: .6rem;
+  padding: .55rem .8rem;
+  color: #6b4d0e;
+  font-size: .9rem;
+  margin: .75rem 0;
+}
+
+/* Weekly Overview */
+
+.overview {
+  margin-bottom: 2rem;
+}
+
+.week-switch {
+  display: flex;
+  gap: .5rem;
+}
+
+.chip {
+  min-height: 40px;
+  padding: .35rem .9rem;
+  border-radius: 999px;
+  border: 1px solid var(--gold-dark);
+  background: #ffffff;
+  color: var(--dark-brown);
+  font-weight: 700;
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--gold);
+}
+
+.chip:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+.stat-cards {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+  display: grid;
+  gap: .75rem;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  padding: 1.1rem;
+  border-radius: .9rem;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-left: .4rem solid var(--gold);
+  box-shadow: 0 3px 10px rgba(56, 37, 24, .07);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(56, 37, 24, .13);
+}
+
+.stat-card strong {
+  font-size: 1.4rem;
+  color: var(--dark-brown);
+  overflow-wrap: anywhere;
+}
+
+.stat-label {
+  font-weight: 700;
+  color: var(--dark-brown);
+}
+
+.stat-hint {
+  font-size: .8rem;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat-card,
+  .stat-card:hover {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Carian dan penapis status (dilumpuhkan sehingga backend V2) */
+
+.order-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+  margin: .75rem 0 1rem;
+  padding: .9rem;
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  background: #fffdf6;
+}
+
+.order-tools .search-field,
+.order-tools .filter-field {
+  margin: 0;
+  min-width: 12rem;
+  flex: 1 1 14rem;
+}
+
+.order-tools label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: .3rem;
+  color: var(--dark-brown);
+}
+
+.seller-page .order-tools input,
+.seller-page .order-tools select {
+  width: 100%;
+  min-height: 44px;
+  padding: .5rem .65rem;
+  border: 1px solid #a8957d;
+  border-radius: .45rem;
+  background: #fff;
+  color: var(--text);
+}
+
+.order-tools input:disabled,
+.order-tools select:disabled {
+  background: #f4efe4;
+  cursor: default;
+}
+
+.order-tools .muted {
+  flex: 1 1 100%;
+}
+
+/* Order Details — cadangan paparan terkembang */
+
+.details-proposal {
+  margin: 1rem 0 2rem;
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  background: #fffdf6;
+  padding: .8rem 1rem;
+}
+
+.details-proposal summary {
+  font-weight: 700;
+  color: var(--dark-brown);
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: .5rem 1.25rem;
+  margin: .75rem 0 0;
+}
+
+.details-grid dt {
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.details-grid dd {
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+@media (max-width: 40rem) {
+  .details-grid {
+    grid-template-columns: 1fr;
+    gap: .15rem;
+  }
+
+  .details-grid dd {
+    margin-bottom: .6rem;
+  }
+
+  .week-switch {
+    width: 100%;
+  }
+
+  .week-switch .chip {
+    flex: 1;
+  }
+}
+
+/* ============================================================
+   SIDEBAR BAHARU: logo hamster + 4 pautan paparan
+   Overview / Orders / Stock / Sales Records + Muat semula /
+   Log keluar. Terkurung .seller-page.
+   ============================================================ */
+
+/* Logo NACHIZZZ di atas sidebar: bulat, kecil, kemas */
+
+.side-logo {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--gold);
+  background: #fff;
+  padding: .15rem;
+  flex: 0 0 auto;
+}
+
+/* Desktop: brand teks sedia ada disorok — logo sudah mewakili jenama */
+
+@media (min-width: 56rem) {
+  .side-logo {
+    margin: .25rem auto 1rem;
+  }
+
+  .side .side-brand,
+  .side .side-item {
+    display: none;
+  }
+
+  .side {
+    padding-top: 1.25rem;
+  }
+}
+
+/* Pautan paparan: butang teks dengan ikon tiada; highlight jelas */
+
+.seller-page .side-link {
+  min-height: 44px;
+  padding: .55rem .9rem;
+  border-radius: .6rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--dark-brown);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+.seller-page .side-link:hover {
+  background: #fff1c2;
+}
+
+.seller-page .side-link[aria-current="page"] {
+  background: var(--gold);
+  border-color: var(--gold-dark);
+  color: var(--dark-brown);
+}
+
+.seller-page .side-link:focus-visible {
+  outline: 3px solid #156956;
+  outline-offset: 2px;
+}
+
+/* Kumpulan kaki sidebar: Muat semula + Log keluar di bawah */
+
+.side-foot {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  width: 100%;
+}
+
+.side-foot #sign-out {
+  background: var(--dark-brown);
+  color: #fff4d6;
+  border-color: var(--dark-brown);
+}
+
+.side-foot #sign-out:not(:disabled):hover {
+  background: #4d3423;
+  box-shadow: 0 6px 14px rgba(56, 37, 24, .25);
+}
+
+/* Bar penapis saluran pada Sales Records */
+
+.filter-bar {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+
+/* Kawalan + Rekod (dilumpuhkan sehingga backend) */
+
+.chip + .pending-note {
+  margin-top: .75rem;
+}
+
+button.chip:disabled {
+  cursor: default;
+}
+
+/* Telefon: sidebar bar atas, logo kecil di kiri, pautan sebaris */
+
+@media (max-width: 56rem) {
+  .side-logo {
+    width: 56px;
+    height: 56px;
+    margin-right: .25rem;
+  }
+
+  .side-foot {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: .5rem;
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .side-foot button {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+
+  .side {
+    align-items: center;
   }
 }
