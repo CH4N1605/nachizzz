@@ -1316,3 +1316,85 @@ body {
 }
 .crunch-pass[hidden] { display: none; }
 .copy-button + .copy-button { margin-left: 10px; }
+/* ===== MEDAN V2: kaedah pesanan, lokasi & persetujuan ===== */
+.form-group-label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 800;
+}
+.fulfilment-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+.fulfilment-option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  align-items: center;
+  padding: 14px;
+  border: 2px solid #eeeeee;
+  border-radius: 12px;
+  background: white;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.fulfilment-option:hover {
+  border-color: var(--primary);
+  transform: translateY(-3px);
+}
+.fulfilment-option:has(input:checked) {
+  border-color: var(--primary);
+  background: #fff8df;
+}
+.fulfilment-option input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.fulfilment-name {
+  grid-column: 2;
+  font-weight: 900;
+  font-size: 15px;
+}
+.fulfilment-detail {
+  grid-column: 2;
+  font-size: 12px;
+  color: var(--gray);
+}
+.agreement-label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 14px;
+  border: 2px solid #eeeeee;
+  border-radius: 12px;
+  background: white;
+  cursor: pointer;
+  font-weight: 400;
+  font-size: 13px;
+}
+.agreement-label input {
+  width: auto;
+  margin: 4px 0 0;
+  accent-color: var(--primary);
+}
+#contact-phone, #delivery-location {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+  outline: none;
+}
+#contact-phone:focus, #delivery-location:focus {
+  border-color: #b07800;
+  box-shadow: 0 0 0 3px #ffc10733;
+}
+.form-group small {
+  color: var(--gray);
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .fulfilment-options { grid-template-columns: 1fr; }
+}
