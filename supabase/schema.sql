@@ -307,7 +307,9 @@ begin
     raise exception 'invalid_order';
   end if;
 
-  if p_fulfilment = 'pickup' and p_delivery_location is not null then
+  -- Lokasi pickup mesti kosong; '' dan null sama-sama dikira kosong supaya
+  -- retry sah yang menghantar '' tidak ditolak sebelum padanan idempotensi.
+  if p_fulfilment = 'pickup' and nullif(p_delivery_location, '') is not null then
     raise exception 'location_not_needed';
   end if;
 
@@ -462,6 +464,8 @@ returns table (
   fulfilment text,
   delivery_location text,
   quantity integer,
+  subtotal_sen integer,
+  delivery_fee_sen integer,
   total_sen integer,
   status text,
   created_at timestamptz,
@@ -502,6 +506,8 @@ begin
          o.fulfilment,
          o.delivery_location,
          o.quantity,
+         o.subtotal_sen,
+         o.delivery_fee_sen,
          o.total_sen,
          o.status,
          o.created_at,
