@@ -1473,3 +1473,286 @@ body {
 #order-message {
     color: black !important;
 }
+/* ===== NACHIZZZ ORDER SUMMARY DESIGN ===== */
+
+.summary-card {
+    background: rgba(255, 248, 232, 0.97) !important;
+    border: 2px solid #e5a000;
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    color: #382313;
+}
+
+/* Order Summary Heading */
+.summary-card h3 {
+    color: #542d0c;
+    font-size: 25px;
+    font-weight: 800;
+    margin-bottom: 20px;
+}
+
+/* Small heading */
+.summary-card .summary-label {
+    color: #b87500;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+/* Summary text */
+.summary-card p,
+.summary-card span {
+    color: #654321;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+/* Price and quantity values */
+.summary-card strong {
+    color: #382313;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+/* Divider */
+.summary-card .summary-divider {
+    border-color: #e5c98a;
+    opacity: 0.8;
+    margin: 18px 0;
+}
+/* Total Payment Highlight */
+.summary-card .summary-total-row {
+    background: #ffe3a3;
+    border: 1px solid #e5a000;
+    border-radius: 12px;
+    padding: 18px;
+    margin-top: 20px;
+}
+
+.summary-card .summary-total-row span {
+    color: #542d0c;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.summary-card .summary-total-row strong {
+    color: #a64b00;
+    font-size: 22px;
+    font-weight: 900;
+}
+/* ===== ORDER STATUS - FULL WIDTH DESIGN ===== */
+
+/* Loading Menu */
+#order-message {
+    display: block;
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 20px 25px;
+    margin: 15px 0;
+    background: #fff3cf;
+    border: 2px solid #e5a000;
+    border-radius: 14px;
+    color: #542d0c !important;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* Order Reference Box */
+.confirmation-card {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: 100%;
+    min-height: 110px;
+    box-sizing: border-box;
+    margin: 15px 0;
+    padding: 22px 28px;
+    background: #fff8e8;
+    border: 2px solid #e5a000;
+    border-radius: 14px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+/* Success Icon */
+.confirmation-card .success-icon {
+    margin: 0;
+    flex-shrink: 0;
+}
+
+/* Order Reference Heading */
+.confirmation-card h2 {
+    color: #542d0c;
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0;
+}
+
+/* Reference Number */
+#order-reference {
+    color: #a64b00;
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0;
+}
+
+/* Mobile Layout */
+@media (max-width: 600px) {
+    .confirmation-card {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+/* ===== ORDER CONTAINER TWO-COLUMN LAYOUT ===== */
+
+.order-container {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 30px;
+    align-items: start;
+}
+
+/* Left: Order Information */
+.order-container .order-form {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Right: Payment Summary */
+.order-container .summary-card {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 30px;
+    background: #fff8e8;
+    border: 2px solid #e5a000;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+/* Summary Heading */
+.summary-card h3 {
+    color: #542d0c;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+/* Summary Rows */
+.summary-card .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 13px 0;
+}
+
+/* Total Payment */
+.summary-card .summary-total-row {
+    background: #ffe3a3;
+    padding: 18px;
+    border-radius: 12px;
+    border: 1px solid #e5a000;
+}
+
+/* Loading and Order Reference Below Both Boxes */
+#order-message,
+.confirmation-card {
+    grid-column: 1 / -1;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    .order-container {
+        grid-template-columns: 1fr;
+    }
+
+    #order-message,
+    .confirmation-card {
+        grid-column: 1;
+    }
+}
+.order-container {
+    display: grid !important;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 30px;
+    align-items: start;
+}
+
+.order-form {
+    grid-column: 1;
+    width: 100%;
+}
+
+.summary-card {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#order-message,
+.confirmation-card {
+    grid-column: 1 / -1;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    .order-container {
+        grid-template-columns: 1fr;
+    }
+
+    .order-form,
+    .summary-card,
+    #order-message,
+    .confirmation-card {
+        grid-column: 1;
+        grid-row: auto;
+    }
+}
+.how-section .section-heading > span {
+    color: #FF6B6B !important;
+}
+
+.how-section .section-heading h2 {
+    color: #FFFFFF !important;
+}
+
+.how-section .section-heading h2 span {
+    color: #FFE066 !important;
+}
+
+.how-section .step-card > span {
+    color: #FF9F43 !important;
+}
+
+.how-section .step-card h3 {
+    color: #FFFFFF !important;
+}
+
+.how-section .step-card p {
+    color: #000000 !important;
+}
+
+/* PAYMENT SUMMARY STICKY */
+.summary-card {
+    position: sticky !important;
+    top: 20px;
+    align-self: start;
+}
+
+/* MOBILE VIEW */
+@media (max-width: 768px) {
+    .summary-card {
+        position: static !important;
+    }
+}

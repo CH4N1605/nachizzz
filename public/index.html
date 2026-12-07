@@ -178,7 +178,18 @@
 
           <small>1–40 characters.</small>
         </div>
-
+<!-- PHONE NUMBER -->
+<div class="form-group">
+    <label for="customer-phone">03. Phone Number</label>
+    <input
+        type="tel"
+        id="customer-phone"
+        name="customer_phone"
+        placeholder="Enter your phone number"
+        autocomplete="tel"
+        required
+    >
+</div>
 
         <div class="form-group">
           <label for="quantity">03. Select Quantity</label>
@@ -194,6 +205,42 @@
             required
           >
         </div>
+        <!-- ORDER METHOD -->
+<div class="form-group">
+    <label>04. Choose Order Method</label>
+
+    <label>
+        <input type="radio" name="order-method"
+               value="pickup">
+        SELF PICKUP
+    </label>
+
+    <p>Fakulti Sains dan Teknologi (FST), USIM</p>
+    <small>Free Pickup (RM0)</small>
+
+    <label>
+        <input type="radio" name="order-method"
+               value="delivery">
+        DELIVERY / COD
+    </label>
+
+    <p>Nilai area only</p>
+    <small>RM1 Delivery · Pay upon receiving</small>
+</div>
+<!-- DELIVERY LOCATION -->
+<div class="form-group" id="delivery-location-section" hidden>
+
+    <label for="delivery-location">
+        Delivery Location
+    </label>
+
+    <textarea
+        id="delivery-location"
+        name="delivery_location"
+        placeholder="Enter your delivery location in Nilai"
+    ></textarea>
+
+</div>
 
 <!-- ESTIMATED TOTAL -->
 <div class="form-group order-total-row">
@@ -218,7 +265,25 @@
     </p>
 
 </div>
+<!-- CUSTOMER CONSENT -->
+<div class="consent-section">
 
+    <label for="customer-consent">
+        <input
+            type="checkbox"
+            id="customer-consent"
+            name="customer_consent"
+            required
+        >
+
+        I agree that my name, contact number and delivery location
+        (if applicable) will be collected and used by NACHIZZZ
+        for order processing, customer communication and order
+        fulfilment. My personal information will only be accessible
+        to authorized personnel and retained only for as long as necessary.
+    </label>
+
+</div>
 
 <!-- CONFIRM ORDER BUTTON -->
 <button
@@ -254,62 +319,67 @@
       <p class="form-note">
         The final price is calculated using the current menu price.
       </p>
+</form>
 
-    </form>
+   <aside class="summary-card" aria-label="Payment summary">
 
+<span class="summary-label">YOUR ORDER</span>
+<h3>Payment Summary</h3>
 
-    <aside class="summary-card" aria-label="Order summary">
+<div class="summary-divider"></div>
 
-      <span class="summary-label">YOUR ORDER</span>
+<div class="summary-row">
+    <span>Flavour</span>
+    <strong id="summary-flavour">—</strong>
+</div>
 
-      <h3>Order Summary</h3>
+<div class="summary-row">
+    <span>Quantity</span>
+    <strong id="summary-quantity">—</strong>
+</div>
 
-      <div class="summary-divider"></div>
+<div class="summary-row">
+    <span>Unit Price</span>
+    <strong id="summary-unit-price">—</strong>
+</div>
 
-      <p class="summary-note">
-        Choose a flavour from the menu and enter your quantity.
-        Your estimated total will appear here.
-      </p>
+<div class="summary-row">
+    <span>Subtotal</span>
+    <strong id="summary-subtotal">—</strong>
+</div>
 
-      <div class="summary-row">
-        <span>Maximum quantity</span>
-        <strong>10 packs</strong>
-      </div>
+<div class="summary-row">
+    <span>Delivery Fee</span>
+    <strong id="summary-delivery-fee">RM0.00</strong>
+</div>
 
-      <div class="summary-divider"></div>
+<div class="summary-divider"></div>
 
-      <p class="summary-note">
-        Cheese sauce included.
-      </p>
+<div class="summary-row summary-total-row">
+    <span>TOTAL PAYMENT</span>
+    <strong id="summary-total-payment">—</strong>
+</div>
 
-    </aside>
-
-  </div>
-
-
-  <p
-    id="order-message"
-    class="order-status"
-    role="status"
-    aria-live="polite"
-  >
+</aside>
+<p id="order-message"
+   class="order-status"
+   role="status"
+   aria-live="polite">
     Loading menu…
-  </p>
+</p>
 
-
-  <div class="confirmation-card" aria-live="polite">
-
+<div class="confirmation-card" aria-live="polite">
     <div class="success-icon">✓</div>
-
     <h2>Order Reference</h2>
+    <p id="order-reference"
+       role="status"
+       aria-live="polite"></p>
+</div>
 
-    <p
-      id="order-reference"
-      role="status"
-      aria-live="polite"
-    ></p>
+</div> <!-- END ORDER CONTAINER -->
 
-  </div>
+
+
 
 </section>
 
