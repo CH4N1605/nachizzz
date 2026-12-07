@@ -26,6 +26,12 @@
 // windowSize boleh dinaikkan (contoh 600 saat) selepas semakan format
 // yang diterima Netlify pada staging.
 
+import {
+  approvedSupabaseUrl,
+  isLoopback,
+  resolveEnvironment,
+} from '../../public/js/supabase-environments.mjs';
+
 // ===== Konfigurasi laluan + rate limit Netlify (sifat didokumenkan) =====
 export const config = {
   path: '/api/place-order',
@@ -35,12 +41,6 @@ export const config = {
     aggregateBy: ['ip', 'domain'],
   },
 };
-
-// ===== Hostname V2 yang diluluskan secara eksplisit =====
-// Projek V2 staging yang disahkan oleh Wan: nachizzz-v2-staging.
-// Host MVP lama TIDAK dianggap diluluskan untuk V2. Jika env menunjuk
-// ke mana-mana host lain → 503 gagal tutup sebelum panggilan Supabase.
-const APPROVED_V2_SUPABASE_HOST = 'ciihubvebzzgvjrwcevs.supabase.co';
 
 // ===== Saiz badan maksimum (bytes) =====
 const MAX_BODY_BYTES = 4096;
@@ -56,24 +56,12 @@ function safeLog(message) {
   console.log(message);
 }
 
-// ===== Baca env — gagal tutup jika hilang/salah =====
-function readEnv() {
-  const url = process.env.SUPABASE_URL_STAGING;
-  const key = process.env.SUPABASE_SERVICE_KEY_STAGING;
-  if (!url || !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url)) {
-    return null;
-  }
-  if (!key || typeof key !== 'string' || key.length < 40 || key.includes('publishable')) {
-    return null;
-  }
-  return { url: url.replace(/\/$/, ''), key };
-}
-
 // ===== Panggilan RPC melalui native fetch (tiada dependency baharu) =====
 // fetchFn disuntik untuk ujian tempatan; produksi guna native fetch.
 async function callPlaceOrderV2(env, payload, fetchFn = fetch) {
   const res = await fetchFn(`${env.url}/rest/v1/rpc/place_order_v2`, {
     method: 'POST',
+    redirect: 'error',
     headers: {
       'Content-Type': 'application/json',
       // Kunci service (sb_secret_) dihantar melalui header apikey SAHAJA.
@@ -155,7 +143,7 @@ function validate(body) {
 }
 
 // ===== Handler terasing (boleh diuji tanpa Netlify) =====
-// deps: { fetchFn, envSource } disuntik untuk ujian.
+// deps: { fetchFn, envSource, deployContext } disuntik untuk ujian.
 export async function handler(request, deps = {}) {
   const fetchFn = deps.fetchFn ?? fetch;
   const envSource = deps.envSource ?? process.env;
@@ -164,10 +152,8 @@ export async function handler(request, deps = {}) {
     headers: { 'Content-Type': 'application/json' },
   });
 
-  // Env gagal tutup — termasuk semakan projek Supabase yang diluluskan.
-  // Env mesti menunjuk tepat ke projek staging V2; projek lain → 503
-  // sebelum sebarang panggilan Supabase.
-  const env = readEnvFrom(envSource);
+  const hostname = new URL(request.url).hostname;
+  const env = resolveEnv(hostname, deps.deployContext, envSource);
   if (!env) {
     safeLog('place-order: environment not configured or unapproved project');
     return json(503, { error: 'unknown_error' });
@@ -249,26 +235,32 @@ export async function handler(request, deps = {}) {
   return json(200, { reference: result.reference });
 }
 
-// readEnv dibungkus supaya ujian boleh menyuntik envSource.
-// Hostname V2 yang diluluskan mesti wujud secara eksplisit, dan URL
-// konfigurasi mesti menunjuk TEPAT ke host itu. Jika host diluluskan
-// masih belum diisytiharkan (null) atau URL tidak sepadan → null
-// (handler pulangkan 503 sebelum panggilan Supabase).
-function readEnvFrom(source) {
-  const url = source.SUPABASE_URL_STAGING;
-  const key = source.SUPABASE_SERVICE_KEY_STAGING;
-  if (!APPROVED_V2_SUPABASE_HOST) return null; // gagal tutup: tiada host V2 diluluskan
-  if (!url || typeof url !== 'string') return null;
-  const normalized = url.replace(/\/$/, '');
-  if (normalized !== `https://${APPROVED_V2_SUPABASE_HOST}`) return null;
-  if (!key || typeof key !== 'string' || key.length < 40 || key.includes('publishable')) return null;
-  return { url: normalized, key };
+// Padankan hostname dengan konteks Netlify sebelum membaca kelayakan.
+function resolveEnv(hostname, deployContext, source) {
+  const environment = resolveEnvironment(hostname);
+  if (!environment) return null;
+
+  if (environment === 'production') {
+    if (deployContext !== 'production') return null;
+  } else if (isLoopback(hostname)) {
+    if (deployContext !== 'dev' && !(deployContext == null && source.NETLIFY_DEV === 'true')) {
+      return null;
+    }
+  } else if (deployContext !== 'deploy-preview' && deployContext !== 'branch-deploy') {
+    return null;
+  }
+
+  const approvedUrl = approvedSupabaseUrl(environment);
+  const suffix = environment === 'production' ? 'PRODUCTION' : 'STAGING';
+  const url = source[`SUPABASE_URL_${suffix}`];
+  const key = source[`SUPABASE_SERVICE_KEY_${suffix}`];
+  if (!approvedUrl || typeof url !== 'string' || url.replace(/\/$/, '') !== approvedUrl ||
+      typeof key !== 'string' || !/^sb_secret_[A-Za-z0-9_-]{30,}$/.test(key)) {
+    return null;
+  }
+  return { url: approvedUrl, key };
 }
 
-// Eksport default Netlify Functions v2: pembungkus nipis yang memanggil
-// handler dinamakan dengan permintaan sahaja (env dibaca daripada
-// process.env di dalam handler). Kekalkan handler dinamakan untuk ujian
-// tempatan ber-mock.
-export default async function placeOrder(request) {
-  return handler(request);
+export default async function placeOrder(request, context) {
+  return handler(request, { deployContext: context?.deploy?.context });
 }

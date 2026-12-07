@@ -260,13 +260,12 @@ begin
 end;
 $$;
 
+-- Pemasangan baharu guna laluan V2 sahaja.
 revoke all on function public.place_order(uuid, text, integer, uuid)
-  from public, anon, authenticated;
+  from public, anon, authenticated, service_role;
 revoke all on function public.set_order_status(uuid, text, text)
   from public, anon, authenticated;
 
-grant execute on function public.place_order(uuid, text, integer, uuid)
-  to anon, authenticated;
 grant execute on function public.set_order_status(uuid, text, text)
   to authenticated;
 
