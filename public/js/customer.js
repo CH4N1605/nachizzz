@@ -13,7 +13,7 @@ import { connect } from './supabase.js';
 // menolak 'delivery' dengan delivery_not_available. Selagi false, UI ini
 // tidak menghantar pesanan delivery. Tukar kepada true hanya selepas
 // backend sebenar disahkan menyokong delivery (dan yuran RM1 dimigrasi).
-const DELIVERY_BACKEND_READY = false;
+const DELIVERY_BACKEND_READY = true;
 
 const byId = (id) => document.getElementById(id);
 const form = byId('order-form');
