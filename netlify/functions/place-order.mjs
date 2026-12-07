@@ -8,8 +8,8 @@
 // runtime. Ia tidak pernah dalam kod ini, Git, log, atau gerak balas.
 // Environment hilang/salah → gagal tutup (503, mesej generik).
 //
-// Delivery kekal dilumpuhkan sehingga seller sahkan terma delivery/COD:
-// senarai kaedah dibenarkan di bawah hanya mengandungi 'pickup'.
+// Pesanan menerima pickup di FST, USIM atau delivery/COD di Nilai.
+// Harga dan caj penghantaran ditentukan oleh RPC.
 //
 // Anti-spam dua lapis:
 //   1. Had IP melalui config.rateLimit Netlify (urus di edge Netlify,
@@ -45,8 +45,7 @@ const APPROVED_V2_SUPABASE_HOST = 'ciihubvebzzgvjrwcevs.supabase.co';
 // ===== Saiz badan maksimum (bytes) =====
 const MAX_BODY_BYTES = 4096;
 
-// Kaedah kutipan dibenarkan — delivery menunggu pengesahan seller.
-const ALLOWED_FULFILMENT = ['pickup'];
+const ALLOWED_FULFILMENT = ['pickup', 'delivery'];
 
 const UUID_RE = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const PHONE_RE = /^[+0-9][0-9 ()\.-]{7,20}$/;
@@ -143,9 +142,14 @@ function validate(body) {
   if (typeof p_alias !== 'string' || p_alias.trim().length < 1 || p_alias.trim().length > 40) return 'invalid_order';
   if (!Number.isInteger(p_quantity) || p_quantity < 1 || p_quantity > 10) return 'invalid_order';
   if (typeof p_contact_phone !== 'string' || !PHONE_RE.test(p_contact_phone)) return 'invalid_order';
-  if (!ALLOWED_FULFILMENT.includes(p_fulfilment)) return 'delivery_not_available';
+  if (!ALLOWED_FULFILMENT.includes(p_fulfilment)) return 'invalid_order';
   if (p_delivery_location !== null && typeof p_delivery_location !== 'string') return 'invalid_order';
-  if (p_fulfilment === 'pickup' && p_delivery_location) return 'location_not_needed';
+  if (p_fulfilment === 'pickup' && p_delivery_location !== null) return 'location_not_needed';
+  if (p_fulfilment === 'delivery') {
+    const location = p_delivery_location?.trim();
+    if (!location) return 'delivery_required';
+    if (Array.from(location).length > 200) return 'invalid_order';
+  }
   if (p_agreed !== true) return 'invalid_order';
   return null;
 }

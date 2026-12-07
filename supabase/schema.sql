@@ -20,7 +20,10 @@ create table public.orders (
   customer_alias text not null check (char_length(customer_alias) between 1 and 40),
   quantity integer not null check (quantity between 1 and 10),
   unit_price_sen integer not null check (unit_price_sen between 1 and 214748364),
-  total_sen integer generated always as (quantity * unit_price_sen) stored,
+  delivery_fee_sen integer not null default 0,
+  subtotal_sen integer generated always as (quantity * unit_price_sen) stored,
+  total_sen integer generated always as
+    (quantity * unit_price_sen + delivery_fee_sen) stored,
   status text not null default 'pending'
     check (status in ('pending', 'preparing', 'ready', 'completed', 'cancelled')),
   -- V2: lajur aditif. Baris warisan (pra-V2) kekal contact_phone NULL,
@@ -34,13 +37,31 @@ create table public.orders (
     check (delivery_location is null
            or char_length(btrim(delivery_location)) between 1 and 200),
   data_agreed boolean not null default false,
+  finalized_at timestamptz,
+  personal_data_removed_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  -- CASE menjamin hasil TRUE/FALSE (bukan NULL): delivery mesti ada lokasi,
-  -- pickup dan warisan (fulfilment NULL) mesti tiada lokasi.
+  -- Caj sifar dikekalkan untuk pesanan yang direkodkan sebelum caj berkuat kuasa.
+  constraint orders_delivery_fee check (
+    delivery_fee_sen = 0
+    or (delivery_fee_sen = 100 and fulfilment is not distinct from 'delivery')
+  ),
+  constraint orders_finalized_status check (
+    finalized_at is null or status in ('completed', 'cancelled')
+  ),
+  constraint orders_personal_data_removed check (
+    personal_data_removed_at is null or (
+      finalized_at is not null
+      and personal_data_removed_at >= finalized_at
+      and customer_alias = 'Data dipadam'
+      and contact_phone is null
+      and delivery_location is null
+    )
+  ),
   constraint orders_fulfilment_location check (
     case
-      when fulfilment = 'delivery' then delivery_location is not null
+      when fulfilment = 'delivery' and personal_data_removed_at is null
+        then delivery_location is not null
       else delivery_location is null
     end
   )
@@ -151,7 +172,8 @@ begin
   where request_id = p_request_id;
 
   if found then
-    if v_previous.product_id is distinct from p_product_id
+    if v_previous.personal_data_removed_at is not null
+       or v_previous.product_id is distinct from p_product_id
        or v_previous.customer_alias is distinct from v_alias
        or v_previous.quantity is distinct from p_quantity then
       raise exception 'request_conflict';
@@ -229,7 +251,9 @@ begin
   end if;
 
   update public.orders
-  set status = p_next
+  set status = p_next,
+      finalized_at = case when p_next in ('completed', 'cancelled')
+                          then pg_catalog.clock_timestamp() end
   where id = p_order_id;
 
   return p_next;
@@ -274,12 +298,17 @@ declare
   v_phone text;
   v_previous public.orders%rowtype;
   v_price integer;
+  v_delivery_fee integer;
   v_reference uuid;
   v_count integer;
   v_now timestamptz;
 begin
   if p_request_id is null then
     raise exception 'invalid_order';
+  end if;
+
+  if p_fulfilment = 'pickup' and p_delivery_location is not null then
+    raise exception 'location_not_needed';
   end if;
 
   -- Permintaan serentak dengan UUID yang sama diproses satu demi satu.
@@ -324,7 +353,8 @@ begin
     -- Baris warisan (telefon NULL, fulfilment NULL, tanpa persetujuan)
     -- tidak boleh sepadan dengan input V2: retry lama melalui V2 diolah
     -- sebagai request_conflict, bukan pesanan baharu tanpa kawalan.
-    if v_previous.product_id is distinct from p_product_id
+    if v_previous.personal_data_removed_at is not null
+       or v_previous.product_id is distinct from p_product_id
        or v_previous.customer_alias is distinct from v_alias
        or v_previous.quantity is distinct from p_quantity
        or v_previous.contact_phone is distinct from v_phone
@@ -344,17 +374,13 @@ begin
     raise exception 'invalid_order';
   end if;
 
-  -- Kaedah delivery menunggu pengesahan seller (terma COD). Aktifkan
-  -- dengan membuang blok ini apabila diluluskan.
   if p_fulfilment = 'delivery' then
-    raise exception 'delivery_not_available';
-  end if;
-
-  if p_fulfilment = 'delivery' and v_location = '' then
-    raise exception 'delivery_required';
-  end if;
-  if p_fulfilment = 'pickup' and v_location <> '' then
-    raise exception 'location_not_needed';
+    if v_location = '' then
+      raise exception 'delivery_required';
+    end if;
+    if pg_catalog.char_length(v_location) > 200 then
+      raise exception 'invalid_order';
+    end if;
   end if;
 
   select price_sen into v_price
@@ -364,6 +390,12 @@ begin
 
   if not found then
     raise exception 'product_unavailable';
+  end if;
+
+  -- Caj sekali bagi setiap pesanan; lindungi julat integer total_sen.
+  v_delivery_fee := case when p_fulfilment = 'delivery' then 100 else 0 end;
+  if v_price > (2147483647 - v_delivery_fee) / p_quantity then
+    raise exception 'invalid_order';
   end if;
 
   -- Anti-spam: had dua pesanan berjaya per telefon setiap 10 minit.
@@ -391,10 +423,10 @@ begin
 
   insert into public.orders (
     request_id, product_id, customer_alias, quantity, unit_price_sen,
-    contact_phone, fulfilment, delivery_location, data_agreed
+    delivery_fee_sen, contact_phone, fulfilment, delivery_location, data_agreed
   ) values (
     p_request_id, p_product_id, v_alias, p_quantity, v_price,
-    v_phone, p_fulfilment, nullif(v_location, ''), true
+    v_delivery_fee, v_phone, p_fulfilment, nullif(v_location, ''), true
   )
   returning order_reference into v_reference;
 
@@ -513,12 +545,13 @@ grant execute on function public.seller_order_search(text, text, integer)
   to authenticated;
 
 -- V2: ringkasan mingguan daripada pesanan sebenar. Sempadan minggu:
--- Isnad 00:00 (Asia/Kuala_Lumpur) inklusif hingga Isnad berikutnya 00:00
+-- Isnin 00:00 (Asia/Kuala_Lumpur) inklusif hingga Isnin berikutnya 00:00
 -- eksklusif. Metrik (nama tepat):
 --   total_orders_placed  — semua pesanan dalam minggu, apa-apa status.
 --   completed_orders     — pesanan berstatus 'completed' sahaja.
 --   completed_packs      — jumlah quantity pesanan 'completed'.
---   completed_value_sen  — jumlah total_sen pesanan 'completed'. Nilai
+--   completed_value_sen  — jumlah akhir total_sen pesanan 'completed',
+--                          termasuk caj penghantaran. Nilai
 --                          pesanan yang disiapkan, BUKAN wang diterima —
 --                          tiada pengesahan bayaran dalam sistem.
 --   cancelled_orders     — pesanan berstatus 'cancelled'.
