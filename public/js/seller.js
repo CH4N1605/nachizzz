@@ -83,6 +83,9 @@ let selectedRow = null;
 function showLogin(text, enable = true) {
   generation += 1;
   sellerId = null;
+  if (search) search.disabled = true;
+if (filter) filter.disabled = true;
+if (clear) clear.disabled = true;
   busy = false;
   currentPage = 0;
   selectedRow = null;
@@ -357,10 +360,15 @@ login.addEventListener('submit', async (event) => {
       return;
     }
     sellerId = data.user.id;
-    login.hidden = true;
-    panel.hidden = false;
-    await loadOrders(0);
-    await loadWeekly(0);
+login.hidden = true;
+panel.hidden = false;
+
+if (search) search.disabled = false;
+if (filter) filter.disabled = false;
+if (clear) clear.disabled = false;
+
+await loadOrders(0);
+await loadWeekly(0);
   } catch {
     if (version === generation) await endSession('Akses gagal disahkan. Cuba lagi.');
   } finally {
