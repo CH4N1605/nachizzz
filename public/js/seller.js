@@ -1,5 +1,13 @@
 import { connect } from './supabase.js';
 
+// V2: log masuk, jadual pesanan dengan carian/penapis (seller_order_search),
+// Weekly Overview (weekly_overview) dan Order Details dengan subtotal, caj
+// penghantaran dan jumlah akhir — semuanya data sebenar daripada database.
+// Elemen V2 (order-search, status-filter, search-clear, weekly-overview,
+// week-label, weekly-metrics, order-details) mungkin belum wujud dalam HTML
+// sehingga UI Pah siap: setiap elemen disemak dahulu dan ciri tersebut
+// tersembunyi secara senyap tanpa memecahkan dashboard asas.
+
 const byId = (id) => document.getElementById(id);
 const login = byId('login-form');
 const button = byId('login-button');
@@ -13,10 +21,18 @@ const exit = byId('sign-out');
 const previous = byId('prev-page');
 const next = byId('next-page');
 const pageLabel = byId('page-label');
+const search = byId('order-search');
+const filter = byId('status-filter');
+const clear = byId('search-clear');
+const overview = byId('weekly-overview');
+const weekLabel = byId('week-label');
+const metrics = byId('weekly-metrics');
+const details = byId('order-details');
 const pageSize = 20;
 const labels = {
   pending: 'Pending', preparing: 'Preparing', ready: 'Ready',
   completed: 'Completed', cancelled: 'Cancelled',
+  pickup: 'Pickup FST', delivery: 'Delivery Nilai',
 };
 const transitions = {
   pending: ['preparing', 'cancelled'],
@@ -29,10 +45,12 @@ const date = new Intl.DateTimeFormat('ms-MY', {
 const money = new Intl.NumberFormat('ms-MY', {
   style: 'currency', currency: 'MYR',
 });
+const sen = (n) => money.format((n ?? 0) / 100);
 let db, sellerId;
 let generation = 0;
 let currentPage = 0;
 let busy = false;
+let searchTimer = 0;
 
 function showLogin(text, enable = true) {
   generation += 1;
@@ -68,8 +86,116 @@ async function endSession(text) {
   }
 }
 
+// Crunch Pass ialah kod paparan: NZ- + 8 hex pertama order_reference.
+function crunchPass(reference) {
+  return 'NZ-' + String(reference).slice(0, 8).toUpperCase();
+}
+
+function renderWeekly(w) {
+  if (!overview || !w) return;
+  overview.hidden = false;
+  if (weekLabel) {
+    const start = new Date(w.week_start);
+    const end = new Date(w.week_end);
+    const startText = start.toLocaleDateString('ms-MY', { day: 'numeric', month: 'short' });
+    // week_end eksklusif: paparkan hari sebelumnya sebagai hujung minggu.
+    end.setDate(end.getDate() - 1);
+    const endText = end.toLocaleDateString('ms-MY', { day: 'numeric', month: 'short' });
+    weekLabel.textContent = `${startText} – ${endText}`;
+  }
+  if (metrics) {
+    metrics.replaceChildren();
+    const rows = [
+      ['Pesanan selesai', String(w.completed_orders ?? 0)],
+      ['Pek terjual', String(w.completed_packs ?? 0)],
+      ['Nilai selesai', sen(w.completed_value_sen)],
+      ['Dibatalkan', String(w.cancelled_orders ?? 0)],
+      ['Semua pesanan', String(w.total_orders_placed ?? 0)],
+    ];
+    for (const [name, value] of rows) {
+      const row = document.createElement('div');
+      row.className = 'metric';
+      const dt = document.createElement('span');
+      dt.className = 'metric-name';
+      dt.textContent = name;
+      const dd = document.createElement('strong');
+      dd.className = 'metric-value';
+      dd.textContent = value;
+      row.append(dt, dd);
+      metrics.append(row);
+    }
+  }
+}
+
+async function loadWeekly() {
+  if (!overview) return;
+  try {
+    const { data, error, status } = await db.rpc('weekly_overview', {});
+    if (error) throw { ...error, status };
+    if (Array.isArray(data) && data.length) renderWeekly(data[0]);
+  } catch {
+    // Weekly Overview gagal tidak memecahkan jadual; papar kosong sahaja.
+    if (weekLabel) weekLabel.textContent = 'Minggu semasa';
+  }
+}
+
+function orderDetailsHtml(row) {
+  return [
+    ['Rujukan penuh', String(row.order_reference ?? '—')],
+    ['Crunch Pass', crunchPass(row.order_reference)],
+    ['Alias', String(row.customer_alias ?? '—')],
+    ['Telefon', row.contact_phone ?? '—'],
+    ['Kaedah', labels[row.fulfilment] ?? row.fulfilment ?? '—'],
+    ['Lokasi', row.delivery_location ?? '—'],
+    ['Topping', row.flavour ?? '—'],
+    ['Pek', String(row.quantity ?? '—')],
+    ['Subtotal', sen(row.subtotal_sen)],
+    ['Caj penghantaran', sen(row.delivery_fee_sen)],
+    ['Jumlah akhir', sen(row.total_sen)],
+    ['Status', labels[row.status] ?? row.status ?? '—'],
+    ['Masa dibuat', row.created_at ? date.format(new Date(row.created_at)) : '—'],
+  ];
+}
+
+function showDetails(row) {
+  // Order Details: modal ringkas dibina secara dinamik jika Pah belum
+  // menyediakan elemen #order-details; guna textContent sahaja supaya
+  // data pelanggan tidak pernah dihuraikan sebagai HTML.
+  let box = details;
+  if (!box) {
+    box = document.createElement('dialog');
+    box.id = 'order-details';
+    document.body.append(box);
+  }
+  box.replaceChildren();
+  const list = document.createElement('dl');
+  for (const [name, value] of orderDetailsHtml(row)) {
+    const dt = document.createElement('dt');
+    dt.textContent = name;
+    const dd = document.createElement('dd');
+    dd.textContent = value;
+    list.append(dt, dd);
+  }
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = 'Tutup';
+  close.addEventListener('click', () => {
+    if (box.close) box.close();
+    box.hidden = true;
+  });
+  box.append(list, close);
+  if (box.showModal) box.showModal();
+  else box.hidden = false;
+}
+
 function actionButtons(row, cell) {
   cell.className = 'row-actions';
+  const info = document.createElement('button');
+  info.type = 'button';
+  info.textContent = 'Butiran';
+  info.setAttribute('aria-label', 'Butiran ' + row.order_reference);
+  info.addEventListener('click', () => showDetails(row));
+  cell.append(info);
   for (const status of transitions[row.status] ?? []) {
     const action = document.createElement('button');
     action.type = 'button';
@@ -88,8 +214,8 @@ function renderRows(rows) {
     const tr = body.insertRow();
     const values = [
       row.order_reference, date.format(new Date(row.created_at)),
-      row.customer_alias, row.products?.flavour ?? '—',
-      row.quantity, money.format(row.total_sen / 100),
+      row.customer_alias, row.products?.flavour ?? row.flavour ?? '—',
+      row.quantity, sen(row.total_sen),
     ];
     for (const value of values) tr.insertCell().textContent = value;
     const badge = document.createElement('span');
@@ -122,19 +248,23 @@ async function loadOrders(page, notice = '') {
       return;
     }
 
-    const { data, error, status } = await db.from('orders')
-      .select('id,order_reference,customer_alias,quantity,total_sen,' +
-              'status,created_at,products(flavour)')
-      .order('created_at', { ascending: false }).order('id')
-      .range(start, start + pageSize);
+    // V2: carian dan penapis dihantar kepada RPC; keputusan (termasuk
+    // subtotal, caj dan jumlah akhir) datang sepenuhnya daripada database.
+    const params = {
+      p_page: page,
+      p_query: search ? search.value.trim() : '',
+      p_status: filter && filter.value ? filter.value : null,
+    };
+    const { data, error, status } = await db.rpc('seller_order_search', params);
     if (version !== generation) return;
     if (error) throw { ...error, status };
+    const rows = Array.isArray(data) ? data : [];
     currentPage = page;
     pageLabel.textContent = 'Halaman ' + (page + 1);
-    renderRows(data.slice(0, pageSize));
+    renderRows(rows.slice(0, pageSize));
     previous.disabled = page === 0;
-    next.disabled = data.length <= pageSize;
-    message.textContent = notice || (data.length ? '' : 'Tiada pesanan pada halaman ini.');
+    next.disabled = rows.length <= pageSize;
+    message.textContent = notice || (rows.length ? '' : 'Tiada pesanan pada halaman ini.');
   } catch (error) {
     if (version !== generation) return;
     if (accessError(error)) {
@@ -174,7 +304,10 @@ async function changeStatus(row, target) {
   } finally {
     if (version === generation) busy = false;
   }
-  if (version === generation) await loadOrders(currentPage, notice);
+  if (version === generation) {
+    await loadOrders(currentPage, notice);
+    await loadWeekly();
+  }
 }
 
 login.addEventListener('submit', async (event) => {
@@ -202,6 +335,7 @@ login.addEventListener('submit', async (event) => {
     login.hidden = true;
     panel.hidden = false;
     await loadOrders(0);
+    await loadWeekly();
   } catch {
     if (version === generation) await endSession('Akses gagal disahkan. Cuba lagi.');
   } finally {
@@ -209,10 +343,30 @@ login.addEventListener('submit', async (event) => {
   }
 });
 
-refresh.addEventListener('click', () => void loadOrders(0));
+refresh.addEventListener('click', () => {
+  void loadOrders(0).then(loadWeekly);
+});
 previous.addEventListener('click', () => void loadOrders(currentPage - 1));
 next.addEventListener('click', () => void loadOrders(currentPage + 1));
 exit.addEventListener('click', () => void endSession('Anda telah log keluar.'));
+
+// Carian debounce: jangan hentak RPC pada setiap kekunci.
+if (search) {
+  search.addEventListener('input', () => {
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(() => void loadOrders(0), 400);
+  });
+}
+if (filter) {
+  filter.addEventListener('change', () => void loadOrders(0));
+}
+if (clear) {
+  clear.addEventListener('click', () => {
+    if (search) search.value = '';
+    if (filter) filter.value = '';
+    void loadOrders(0);
+  });
+}
 
 try {
   db = connect({ seller: true });
@@ -225,4 +379,3 @@ try {
 } catch (error) {
   showLogin(error.message, false);
 }
-
