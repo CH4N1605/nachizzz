@@ -29,12 +29,16 @@
              width="96" height="96" alt="Logo NACHIZZZ">
 
         <button id="nav-overview" class="side-link" type="button"
-                data-view="view-overview" aria-controls="view-overview">Overview</button>
+                data-view="weekly-overview" aria-controls="weekly-overview">Overview</button>
         <button id="nav-orders" class="side-link" type="button"
                 data-view="view-orders" aria-controls="view-orders" aria-current="page">Orders</button>
-        <button id="nav-stock" class="side-link" type="button"
+        <!-- Stock dan Sales Records: disembunyikan untuk keluaran ini —
+             di luar skop backend diluluskan (tiada jadual/RPC stok atau
+             jualan bakul dalam CONTRACT V2). UI disimpan untuk masa depan
+             melalui atribut hidden; tidak dibuang. -->
+        <button id="nav-stock" class="side-link" type="button" hidden
                 data-view="view-stock" aria-controls="view-stock">Stock</button>
-        <button id="nav-sales" class="side-link" type="button"
+        <button id="nav-sales" class="side-link" type="button" hidden
                 data-view="view-sales" aria-controls="view-sales">Sales Records</button>
 
         <div class="side-foot">
@@ -45,9 +49,10 @@
 
       <div class="content">
 
-        <!-- Weekly Overview: angka diisi oleh seller.js (Wan) selepas
-             Contract V2. "—" ialah penukar tempat jujur, bukan data. -->
-        <section id="view-overview" class="overview" aria-label="Weekly Overview" hidden>
+        <!-- Weekly Overview: angka diisi oleh seller.js (Wan) melalui
+             RPC weekly_overview (Contract V2). "—" ialah penukar tempat
+             jujur, bukan data. -->
+        <section id="weekly-overview" class="overview" aria-label="Weekly Overview" hidden>
           <div class="toolbar">
             <h2>Weekly Overview</h2>
             <div id="week-switch" class="week-switch" role="group" aria-label="Pilih minggu">
@@ -56,7 +61,7 @@
             </div>
           </div>
           <p id="week-label" class="muted">Monday – Sunday · Asia/Kuala_Lumpur</p>
-          <ul class="stat-cards" aria-label="Ringkasan mingguan">
+          <ul id="weekly-metrics" class="stat-cards" aria-label="Ringkasan mingguan">
             <li class="stat-card"><span class="stat-label">Total Orders</span>
               <strong id="stat-total-orders">—</strong></li>
             <li class="stat-card"><span class="stat-label">Completed Orders</span>
@@ -69,12 +74,15 @@
               incl. RM1 delivery fee where applicable — not verified payment</span></li>
             <li class="stat-card"><span class="stat-label">Cancelled Orders</span>
               <strong id="stat-cancelled-orders">—</strong></li>
-            <li class="stat-card"><span class="stat-label">Best-Selling Flavour</span>
+            <!-- Best-Selling Flavour: disembunyikan — backend V2
+             (weekly_overview) tidak memulangkan metrik ini lagi. -->
+            <li class="stat-card" id="stat-best-flavour-card" hidden>
+              <span class="stat-label">Best-Selling Flavour</span>
               <strong id="stat-best-flavour">—</strong></li>
           </ul>
           <p id="overview-message" class="pending-note" aria-live="polite">
-            Waiting for Contract V2 backend (counts, weekly totals). Nothing
-            here is sample data.
+            Weekly totals appear here once connected to weekly_overview RPC
+            (Contract V2). Nothing here is sample data.
           </p>
         </section>
 
@@ -104,8 +112,9 @@
               </select>
             </p>
             <span id="order-search-hint" class="muted">
-              Enabled after Wan connects Contract V2 search/filter.
+              Search and filter connect to seller_order_search (Contract V2).
             </span>
+            <button id="search-clear" type="button" class="chip" disabled>Clear search</button>
           </div>
 
           <div class="table-region" tabindex="0" role="region" aria-label="Jadual pesanan">
@@ -137,10 +146,10 @@
                diisi oleh seller.js daripada database; tiada pengiraan
                frontend dan tiada data peribadi dihardcode di sini. -->
           <details id="order-details-proposal" class="details-proposal">
-            <summary>Order Details — fields for Wan to connect (read only)</summary>
+            <summary>Order Details — connect to seller_order_search (Contract V2)</summary>
             <dl class="details-grid">
-              <dt>Customer Name</dt><dd id="detail-customer-name">—</dd>
-              <dt>Contact Number</dt><dd id="detail-contact-number">—</dd>
+              <dt>Customer Name</dt><dd id="detail-customer-alias">—</dd>
+              <dt>Contact Number</dt><dd id="detail-contact-phone">—</dd>
               <dt>Crunch Pass</dt><dd id="detail-crunch-pass">—</dd>
               <dt>Order Reference</dt><dd id="detail-reference">—</dd>
               <dt>Flavour</dt><dd id="detail-flavour">—</dd>
@@ -148,7 +157,7 @@
               <dt>Subtotal</dt><dd id="detail-subtotal">—</dd>
               <dt>Delivery Fee</dt><dd id="detail-delivery-fee">—</dd>
               <dt>Total Payment</dt><dd id="detail-total-payment">—</dd>
-              <dt>Order Method</dt><dd id="detail-order-method">—</dd>
+              <dt>Order Method</dt><dd id="detail-fulfilment">—</dd>
               <dt>Delivery Location</dt><dd id="detail-delivery-location">—</dd>
               <dt>Order Status</dt><dd id="detail-order-status">—</dd>
               <dt>Order Date &amp; Time</dt><dd id="detail-order-datetime">—</dd>

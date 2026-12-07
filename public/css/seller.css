@@ -1052,11 +1052,14 @@ tbody tr {
   flex: 0 0 auto;
 }
 
-/* Desktop: brand teks sedia ada disorok — logo sudah mewakili jenama */
+/* Desktop: brand teks sedia ada disorok — logo sudah mewakili jenama.
+   Logo dipin di atas sebelah kiri, sejajar dengan pautan di bawahnya. */
 
 @media (min-width: 56rem) {
   .side-logo {
-    margin: .25rem auto 1rem;
+    margin: 0 0 1.25rem;
+    align-self: flex-start;
+    display: block;
   }
 
   .side .side-brand,
@@ -1066,6 +1069,7 @@ tbody tr {
 
   .side {
     padding-top: 1.25rem;
+    align-items: stretch;
   }
 }
 
